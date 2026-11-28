@@ -1,0 +1,29 @@
+{
+  "version": 2,
+  "skills": {
+    "animate": {
+      "source": "educlopez/ui-craft",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/animate/SKILL.md",
+      "computedHash": "6a76af195100e28f720d13fb55a454d95630753a79146c207042fd818d087f64"
+    },
+    "frontend-design": {
+      "source": "anthropics/skills",
+      "sourceType": "github",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c"
+    },
+    "photo-relic-editorial": {
+      "source": "wnby/photo-relic-editorial",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "c8c9c61b136163af889b2f60d5d4b3737cd9314b95c0df49d120dd4231bd0919"
+    },
+    "web-maps-leaflet": {
+      "source": "agents-inc/skills",
+      "sourceType": "github",
+      "skillPath": "src/skills/web-maps-leaflet/SKILL.md",
+      "computedHash": "79f33f53e8de1f1fac5da9bdbbd5fa5a649297f4ab4aaf0f7bad0602a5cab9f9"
+    }
+  }
+}
