@@ -26,8 +26,8 @@ export const CrewPersonalizerModal: React.FC<CrewPersonalizerModalProps> = ({
   const handleSaveCrew = (e: React.FormEvent) => {
     e.preventDefault();
     setCrew({
-      pupOneName: pupOne.trim() || 'Rusty',
-      pupTwoName: pupTwo.trim() || 'Bramble',
+      pupOneName: pupOne.trim() || 'Rigatoni',
+      pupTwoName: pupTwo.trim() || 'Penne',
       rigName: rig.trim() || '30-MPG Southbound Rig',
       departureTown: town.trim() || 'Bucks County, PA',
       targetDepartureNote: note.trim() || crew.targetDepartureNote,

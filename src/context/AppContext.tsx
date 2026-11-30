@@ -26,8 +26,8 @@ export const DEFAULT_BUDGET: BudgetState = {
 };
 
 export const DEFAULT_CREW: CrewProfile = {
-  pupOneName: 'Rusty',
-  pupTwoName: 'Bramble',
+  pupOneName: 'Rigatoni',
+  pupTwoName: 'Penne',
   rigName: '30-MPG Southbound Rig',
   departureTown: 'Bucks County, PA',
   targetDepartureNote: 'Outrunning PA winter ASAP — heading south with steady non-courier cash flow',
@@ -138,7 +138,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   });
   const [snowEnabled, setSnowEnabled] = useState<boolean>(true);
   const [crew, setCrew] = useState<CrewProfile>(() =>
-    loadStorage('tr_crew_v2', DEFAULT_CREW)
+    loadStorage('wh_crew_v3', DEFAULT_CREW)
   );
   const [userPhotos, setUserPhotos] = useState<PhotoJournalEntry[]>(() =>
     loadArrayStorage('tr_user_photos_v2', [])
