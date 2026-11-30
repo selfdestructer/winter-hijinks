@@ -1,4 +1,4 @@
-# Tumbling Rock — Winter Road-Trip Work Playbook (2026–2027)
+# Winter Hijinks — Southbound Road-Trip & Pup Playbook (2026–2027)
 
 A multi-page React + TypeScript + Tailwind CSS web application designed around the **Google Stitch desert-topographic tactile design system** and the 2026–2027 Winter Road-Trip Work Playbook research—tailored for escaping Bucks County, PA winter weather southward with two pups.
 

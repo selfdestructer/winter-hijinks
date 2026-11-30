@@ -221,7 +221,7 @@ export const HomePage: React.FC = () => {
               Live Baseline Readout
             </span>
             <h2 className="font-headline-md text-headline-md text-on-surface">
-              The Solo Tumbling-Rock + Two Pups Numbers
+              Winter Hijinks: Solo + Two Pups Numbers
             </h2>
           </div>
           <button

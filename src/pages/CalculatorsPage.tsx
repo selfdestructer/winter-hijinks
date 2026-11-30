@@ -379,7 +379,7 @@ export const CalculatorsPage: React.FC = () => {
                     Bucket A · Core Survival
                   </span>
                   <h3 className="font-headline-sm text-headline-sm text-on-surface mt-1">
-                    Solo Tumbling-Rock Cashflow Engine
+                    Winter Hijinks Cashflow Engine
                   </h3>
                 </div>
                 <span className="px-2 py-1 rounded-lg bg-topo-parchment border border-ink-border font-mono text-xs font-bold tabular-nums">

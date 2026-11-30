@@ -6,7 +6,7 @@ import { SnowAtmosphere } from './SnowAtmosphere';
 import { CrewPersonalizerModal } from './CrewPersonalizerModal';
 
 const ROUTE_META: Record<string, { title: string; subtitle: string }> = {
-  '/': { title: 'Start Here', subtitle: 'Tumbling Rock · Field Edition' },
+  '/': { title: 'Winter Hijinks', subtitle: 'Southbound Field Edition · 2026–2027' },
   '/calculators': { title: 'Calculators', subtitle: 'Budget · Daily Stack · Tax · Lodging' },
   '/winter-hubs': { title: 'Winter Hubs & Map', subtitle: 'Bucks Co. PA → Warm South' },
   '/work': { title: 'Work Arsenal', subtitle: '2026 Non-Courier Platforms' },
@@ -45,10 +45,10 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       {/* Sticky Stitch Glassmorphic Top Header */}
       <header className="fixed top-0 inset-x-0 z-50 bg-surface/85 backdrop-blur-xl border-b-2 border-ink-border/15 shadow-[0_1px_8px_rgba(0,0,0,0.05)] pt-safe">
         <div className="max-w-7xl mx-auto h-16 px-4 sm:px-6 flex items-center justify-between gap-2">
-          {/* Left: TR Ochre Monogram + Route Title */}
+          {/* Left: WH Ochre Monogram + Route Title */}
           <NavLink to="/" className="flex items-center gap-2.5 min-w-0 group">
             <div className="w-9 h-9 rounded-lg bg-primary text-on-primary border-2 border-ink-border shadow-[2px_2px_0px_#1c1917] flex items-center justify-center font-label-md text-label-md shrink-0 group-hover:bg-primary-container transition-colors">
-              TR
+              WH
             </div>
             <div className="flex flex-col min-w-0">
               <span className="font-label-sm text-label-sm uppercase text-on-surface-variant truncate">
@@ -163,10 +163,10 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         <div className="max-w-7xl mx-auto px-6 flex flex-wrap items-center justify-between gap-4 text-xs">
           <div className="flex items-center gap-2.5">
             <span className="px-2 py-0.5 rounded bg-primary text-on-primary font-extrabold">
-              TR
+              WH
             </span>
             <span className="font-bold">
-              Tumbling Rock Winter Playbook (2026–2027)
+              Winter Hijinks — Southbound Playbook (2026–2027)
             </span>
             <span className="text-outline-variant">
               · {crew.departureTown} Southbound with {crew.pupOneName} &amp; {crew.pupTwoName}
