@@ -265,6 +265,18 @@ export const CORRIDOR_STOPS: CorridorStop[] = [
 
 export const DEFAULT_PHOTO_JOURNAL: PhotoJournalEntry[] = [
   {
+    id: 'roll-00',
+    frameNumber: 'EXP 00 / 36',
+    title: 'Fish Heads to Surface for Some Air & a Little Sun',
+    location: 'Asbury Park, NJ · Atlantic Jetty',
+    coords: '40.2204° N, 74.0121° W',
+    dateTag: 'EARLY 2025 WINTER · REAL FRAME',
+    imageUrl: '/images/asbury-park-winter-2025.jpg',
+    caption: 'Early 2025 winter on the Asbury Park jetty — catching salt spray, cold Atlantic light, and the exact spark for heading south.',
+    relicStyle: 'horizon',
+    accentColor: '#9d3e07'
+  },
+  {
     id: 'roll-01',
     frameNumber: 'EXP 01 / 36',
     title: 'Outrunning the Bucks County Squall',
