@@ -1,0 +1,300 @@
+{
+  "updatedAt": "2026-12-01T18:00:00.000Z",
+  "posts": [
+    {
+      "id": "post-fish-heads-surface-2026",
+      "slug": "fish-heads-to-surface-for-some-air-and-a-little-sun",
+      "title": "Fish Heads to Surface for Some Air & a Little Sun",
+      "subtitle": "From a brisk Atlantic jetty frame in Asbury Park to packing the 30-MPG rig in Bucks County with Rigatoni & Penne — why heading south on a lean floor beats shivering through another Northeast winter.",
+      "date": "2026-11-30",
+      "stopId": "bucks-county-pa",
+      "locationLabel": "Asbury Park, NJ → Bucks County, PA Launch",
+      "coverImage": "/images/asbury-park-winter-2025.jpg",
+      "body": "## Catching Cold Salt Air Before the Turn South\n\nStanding out on the Asbury Park jetty in early 2025 winter wind, watching Atlantic swells slap cold stone while salt mist clung to my jacket, the whole equation clicked into focus. You don't need an overbuilt van build or high-burn gig apps to trade **28°F Pennsylvania sleet** for **67–72°F Southwest sun**.\n\n> Keep the monthly survival floor lean, protect the car from courier wear-and-tear, and let five or six deliberate workdays buy twenty-four wide-open days of trails, film frames, and warm desert light.\n\n### What Changes When Two Dogs Are Your Co-Pilots\n\nTravelling with **Rigatoni & Penne** turns chaos into structure. Every stop is filtered through trail access, daytime temperature safety, and predictable routines:\n\n- **Dedicated $150/mo pup reserve** covering kibble, treats, preventatives, and a desert paw-wax & vet cushion.\n- **Zero passenger or food-delivery apps** — keeping our $150/mo personal auto policy clean while working verified local event shifts, on-foot store audits, and zero-mile remote blocks.\n- **Pump Impulse Firewall ($4 cap/stop)** — brewing camp coffee in the morning saves over **$700 every 12 weeks** in gas-station leaks.\n\n![Rigatoni and Penne resting on a warm wool camp blanket watching sunlit canyon mesas](/images/pups-copilots.jpg)\n\n---\n\n### The Live Launch Baseline\n\nHere is the exact monthly floor we are rolling out on from Bucks County before crossing into cheap Southeast fuel and zero-wage-tax Texas:\n\n[calc:survival]\n\n### Early Roll Contact Strip\n\n[gallery:roll-00,roll-02,roll-03]\n\nNext dispatch comes once the 14-day pre-departure unlock sprint wraps and we point the hood down I-81 South.",
+      "tags": [
+        "Field Dispatch",
+        "Rigatoni & Penne",
+        "Launch Math",
+        "35mm Notes"
+      ],
+      "status": "published",
+      "showOnFamily": true
+    }
+  ],
+  "tripLogs": [
+    {
+      "id": "log-bucks-prep-01",
+      "date": "2026-11-30",
+      "stopName": "Bucks County, PA",
+      "stateCode": "PA",
+      "transitMiles": 10,
+      "businessMiles": 16,
+      "hoursWorked": 6.5,
+      "grossEarned": 218,
+      "fuelCost": 3.11,
+      "pupSpend": 12,
+      "impulseSpend": 0,
+      "notes": "Bucks County PA prep sprint: 3 local retail audit unlocks + morning remote AI evaluation block + paw balm & glovebox vet folder check."
+    }
+  ],
+  "snapshots": [
+    {
+      "id": "snap-launch-baseline-2026",
+      "label": "Bucks Co. Launch Floor (Solo + Rigatoni & Penne)",
+      "createdAt": "2026-11-30T15:30:00.000Z",
+      "stopName": "Bucks County, PA",
+      "calculatorId": "survival",
+      "calculatorTitle": "Core Survival & Pump Impulse Firewall",
+      "headlineLabel": "Monthly Core Floor + Pups",
+      "headlineValue": "$727/mo",
+      "mpg": 30,
+      "gasPrice": 3.59,
+      "coreSurvival": 727,
+      "pupMonthly": 150,
+      "workdaysToBreakEven": 3.4,
+      "freedomMargin": 1073,
+      "netAfterPersonal": 819,
+      "dailyGross": 213,
+      "dailyNet": 211,
+      "twelveWkSaved": 720,
+      "pinnedToPublic": true
+    }
+  ],
+  "galleryPhotos": [],
+  "calculatorBridge": {
+    "activeCalculator": "survival",
+    "savedAt": "2026-12-01T18:00:00.000Z",
+    "label": "Bucks Co. Launch Floor (Solo + Rigatoni & Penne)",
+    "summary": {
+      "calculatorId": "survival",
+      "calculatorTitle": "Core Survival & Pump Impulse Firewall",
+      "shortLabel": "1. Survival & Firewall",
+      "headlineLabel": "Monthly Core Floor + Pups",
+      "headlineValue": "$727/mo",
+      "subline": "Bucks County, PA · 30 MPG @ $3.59/gal · $1,800/mo income",
+      "kpis": [
+        {
+          "label": "Core Survival",
+          "value": "$727/mo",
+          "tone": "secondary"
+        },
+        {
+          "label": "Freedom Margin",
+          "value": "+$1,073/mo",
+          "tone": "primary"
+        },
+        {
+          "label": "Net Cushion",
+          "value": "+$819/mo",
+          "tone": "ink"
+        },
+        {
+          "label": "12-Wk Firewall Saved",
+          "value": "$720",
+          "tone": "neutral"
+        }
+      ],
+      "inputsSnapshot": {
+        "income": 1800,
+        "mpg": 30,
+        "gasPrice": 3.59,
+        "transitMiles": 350,
+        "localMiles": 250,
+        "lodging": 0,
+        "insurance": 150,
+        "food": 250,
+        "includePupsInCore": true,
+        "pupMonthlyTotal": 150,
+        "firewallCapPerStop": 4
+      },
+      "outputsSnapshot": {
+        "totalCoreSurvival": 727,
+        "freedomMargin": 1073,
+        "netAfterPersonal": 819,
+        "twelveWkImpulseSaved": 720,
+        "fuelPerMile": 0.12
+      }
+    },
+    "budget": {
+      "income": 1800,
+      "mpg": 30,
+      "gasPrice": 3.59,
+      "transitMiles": 350,
+      "localMiles": 250,
+      "insurance": 150,
+      "maintReserve": 0,
+      "lodging": 0,
+      "food": 250,
+      "phoneData": 65,
+      "laundry": 40,
+      "pupFoodTreats": 95,
+      "pupVetReserve": 35,
+      "pupGearCare": 20,
+      "fuelStopsPerWeek": 6,
+      "unplannedSpendPerStop": 14,
+      "firewallCapPerStop": 4,
+      "sightseeingFun": 100,
+      "souvenirs": 50
+    },
+    "includePupsInCore": true,
+    "dailyBlocks": [
+      {
+        "id": "blk-01",
+        "code": "01",
+        "timeRange": "07:30–08:15",
+        "period": "Dawn",
+        "title": "Pre-Shift Microtask Cluster",
+        "subtitle": "2 walk-in retail or mystery audits within 2-mile commute ribbon (Field Agent / Observa / Presto)",
+        "tier": "high-yield",
+        "icon": "wb_twilight",
+        "hours": 0.75,
+        "gross": 18,
+        "miles": 4,
+        "logged": false
+      },
+      {
+        "id": "blk-02",
+        "code": "02",
+        "timeRange": "08:30–16:30",
+        "period": "Anchor",
+        "title": "Anchor Day Shift / Direct Local Gig",
+        "subtitle": "Pre-booked JobStack, Instawork, Qwick, Wonolo, or vetted local Craigslist event/crew block ($20/hr illustrative)",
+        "tier": "high-yield",
+        "icon": "work",
+        "hours": 7.5,
+        "gross": 150,
+        "miles": 6,
+        "logged": false
+      },
+      {
+        "id": "blk-03",
+        "code": "03",
+        "timeRange": "16:45–17:30",
+        "period": "Return Leg",
+        "title": "Post-Shift Field Inspection / Errand",
+        "subtitle": "1 commercial property audit or local check along your direct return path (iVueit / WeGoLook / ProxyPics)",
+        "tier": "steady",
+        "icon": "photo_camera",
+        "hours": 0.75,
+        "gross": 20,
+        "miles": 5,
+        "logged": false
+      },
+      {
+        "id": "blk-04",
+        "code": "04",
+        "timeRange": "20:30–21:30",
+        "period": "Zero-Mile Dusk",
+        "title": "Zero-Mile Remote AI / UX Sprint",
+        "subtitle": "DataAnnotation, Outlier, UserTesting, or dscout from camp or house-sit — $0.00 fuel, pups asleep beside you",
+        "tier": "high-yield",
+        "icon": "nights_stay",
+        "hours": 1,
+        "gross": 25,
+        "miles": 0,
+        "logged": false
+      }
+    ],
+    "taxCalc": {
+      "h1Miles": 850,
+      "h2Miles": 1650,
+      "otherScheduleC": 480,
+      "gross1099Annual": 14500,
+      "stateStops": [
+        {
+          "id": "st-1",
+          "stateCode": "TX",
+          "daysWorked": 12,
+          "grossEarned": 2600
+        },
+        {
+          "id": "st-2",
+          "stateCode": "GA",
+          "daysWorked": 3,
+          "grossEarned": 600
+        },
+        {
+          "id": "st-3",
+          "stateCode": "AZ",
+          "daysWorked": 22,
+          "grossEarned": 4800
+        }
+      ]
+    },
+    "lodgingCalc": {
+      "expectedSits": 8,
+      "use30Discount": false,
+      "stayDays": 90,
+      "motelNightlyRate": 85,
+      "motelDiscountPct": 44,
+      "motelPetFee": 50,
+      "rvMonthlyRate": 650,
+      "selectedMode": "car-camp"
+    },
+    "corridorCalc": {
+      "originStopId": "bucks-county-pa",
+      "destStopId": "quartzsite-yuma-az",
+      "roundTrip": false,
+      "startingSavings": 2400,
+      "tripWeeks": 12,
+      "detourPct": 10,
+      "backhaulPerLeg": 85,
+      "workdaysPerWeek": 2
+    },
+    "gigMixCalc": {
+      "anchorShiftsPerMo": 4,
+      "anchorHoursPerShift": 7.5,
+      "anchorHourlyRate": 21,
+      "anchorMilesPerShift": 12,
+      "remoteHoursPerMo": 18,
+      "remoteHourlyRate": 30,
+      "inspectionJobsPerMo": 10,
+      "inspectionPayPerJob": 22,
+      "inspectionHoursPerJob": 0.5,
+      "inspectionMilesPerJob": 8,
+      "skilledJobsPerMo": 2,
+      "skilledHoursPerJob": 2.5,
+      "skilledHourlyRate": 45,
+      "skilledMilesPerJob": 10,
+      "payoutFeePct": 1
+    },
+    "mileageCalc": {
+      "tankCapacityGal": 13.5,
+      "currentTankLevel": "3/4",
+      "entries": [
+        {
+          "id": "fuel-bucks-01",
+          "date": "2026-11-29",
+          "location": "Wawa · Doylestown, PA",
+          "stateCode": "PA",
+          "pricePerGal": 3.59,
+          "gallonsAdded": 11.4,
+          "tankBefore": "Empty",
+          "tankAfter": "Full",
+          "milesAtHalfTank": 182,
+          "milesAtQuarterTank": 274,
+          "totalMilesDriven": 348,
+          "purpose": "mixed",
+          "workMiles": 142,
+          "notes": "Full tank run: Bucks Co. prep audits + highway test"
+        },
+        {
+          "id": "fuel-nc-02",
+          "date": "2026-12-03",
+          "location": "Sheetz · Roanoke, VA/NC Corridor",
+          "stateCode": "NC",
+          "pricePerGal": 3.05,
+          "gallonsAdded": 10.8,
+          "tankBefore": "1/4",
+          "tankAfter": "Full",
+          "milesAtHalfTank": 176,
+          "milesAtQuarterTank": 268,
+          "totalMilesDriven": 336,
+          "purpose": "personal",
+          "workMiles": 0,
+          "notes": "Pure southbound sightseeing transit (apps offline)"
+        }
+      ]
+    }
+  }
+}

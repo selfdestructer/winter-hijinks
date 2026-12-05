@@ -12,8 +12,10 @@ const ROUTE_META: Record<string, { title: string; subtitle: string }> = {
   '/work': { title: 'Work Arsenal', subtitle: '2026 Non-Courier Platforms' },
   '/playbook': { title: 'Daily & 14-Day Plan', subtitle: 'Horizons · Ops · Checklist' },
   '/taxes-compliance': { title: 'Taxes & State Lines', subtitle: 'IRS · Multi-State · Screening' },
+  '/journal': { title: 'Journal & Gallery', subtitle: 'Dispatches · 35mm Roll · Snapshots' },
   '/family': { title: 'For My Family', subtitle: 'Plain-English Safety & Math Brief' },
   '/sources': { title: 'Sources (178)', subtitle: 'Verified Research Citations' },
+  '/admin': { title: 'Hijinks Studio', subtitle: 'Composer · Media · Sheets & Publish' },
 };
 
 const DESKTOP_NAV = [
@@ -23,8 +25,10 @@ const DESKTOP_NAV = [
   { to: '/work', label: 'Work', icon: 'grid_on' },
   { to: '/playbook', label: '14-Day Plan', icon: 'fact_check' },
   { to: '/taxes-compliance', label: 'Taxes & Lines', icon: 'gavel' },
+  { to: '/journal', label: 'Journal', icon: 'auto_stories' },
   { to: '/family', label: 'For Family', icon: 'favorite' },
   { to: '/sources', label: 'Sources', icon: 'library_books' },
+  { to: '/admin', label: 'Studio', icon: 'dashboard_customize' },
 ];
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -124,7 +128,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           </div>
         </div>
 
-        {/* Desktop Persistent 8-Route Navigation Strip */}
+        {/* Desktop Persistent Navigation Strip */}
         <nav
           aria-label="Primary Navigation"
           className="hidden md:block border-t border-outline-variant/40 bg-surface-container-low/90"
@@ -154,7 +158,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       </header>
 
       {/* Main Content Area */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-20 md:pt-[118px] pb-28 md:pb-14 relative z-20">
+      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-20 md:pt-[118px] pb-16 md:pb-14 relative z-20">
         {children}
       </main>
 
@@ -178,12 +182,12 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         </div>
       </footer>
 
-      {/* Mobile Bottom Tab Bar (Exact Stitch Mobile Shell) */}
+      {/* Mobile Bottom Tab Bar (Flush h-14 with bottom edge) */}
       <nav
         aria-label="Mobile Navigation"
-        className="md:hidden fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface/92 backdrop-blur-xl border-t-2 border-ink-border shadow-[0_-2px_10px_rgba(0,0,0,0.06)]"
+        className="md:hidden fixed bottom-0 inset-x-0 z-50 bg-surface/95 backdrop-blur-xl border-t-2 border-ink-border shadow-[0_-2px_10px_rgba(0,0,0,0.06)]"
       >
-        <div className="flex justify-around items-center h-[72px] px-1">
+        <div className="flex justify-around items-center h-14 px-1">
           {[
             { to: '/', label: 'Start', icon: 'menu_book' },
             { to: '/calculators', label: 'Calculators', icon: 'calculate' },
@@ -196,7 +200,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               end={tab.to === '/'}
               onClick={() => setMoreOpen(false)}
               className={({ isActive }) =>
-                `flex flex-col items-center justify-center gap-0.5 min-w-[52px] min-h-[48px] px-2 py-1 rounded-xl transition-all ${
+                `flex flex-col items-center justify-center gap-0.5 min-w-[48px] h-full px-2 rounded-lg transition-all ${
                   isActive
                     ? 'text-primary font-extrabold'
                     : 'text-on-surface-variant hover:text-on-surface'
@@ -206,13 +210,13 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               {({ isActive }) => (
                 <>
                   <span
-                    className={`material-symbols-outlined text-[22px] ${
+                    className={`material-symbols-outlined text-[20px] ${
                       isActive ? 'material-symbols-filled' : ''
                     }`}
                   >
                     {tab.icon}
                   </span>
-                  <span className="font-label-sm text-[10px]">{tab.label}</span>
+                  <span className="font-label-sm text-[10px] leading-none">{tab.label}</span>
                 </>
               )}
             </NavLink>
@@ -221,19 +225,24 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           <button
             type="button"
             onClick={() => setMoreOpen((o) => !o)}
-            className={`flex flex-col items-center justify-center gap-0.5 min-w-[52px] min-h-[48px] px-2 py-1 rounded-xl transition-all ${
+            className={`flex flex-col items-center justify-center gap-0.5 min-w-[48px] h-full px-2 rounded-lg transition-all ${
               moreOpen ||
-              ['/playbook', '/taxes-compliance', '/family', '/sources'].includes(
-                location.pathname
-              )
+              [
+                '/playbook',
+                '/taxes-compliance',
+                '/journal',
+                '/family',
+                '/sources',
+                '/admin',
+              ].includes(location.pathname)
                 ? 'text-primary font-extrabold'
                 : 'text-on-surface-variant'
             }`}
           >
-            <span className="material-symbols-outlined text-[22px]">
+            <span className="material-symbols-outlined text-[20px]">
               {moreOpen ? 'close' : 'apps'}
             </span>
-            <span className="font-label-sm text-[10px]">More</span>
+            <span className="font-label-sm text-[10px] leading-none">More</span>
           </button>
         </div>
       </nav>
@@ -246,7 +255,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
-            className="md:hidden fixed inset-0 z-40 bg-canyon-ink/50 backdrop-blur-xs"
+            className="md:hidden fixed inset-0 z-40 bg-canyon-ink/50 backdrop-blur-sm"
             onClick={() => setMoreOpen(false)}
           >
             <motion.div
@@ -255,7 +264,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               exit={{ y: 120 }}
               transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="absolute bottom-[74px] inset-x-3 bg-card-cream border-2 border-ink-border shadow-tactile-lg rounded-2xl p-4 space-y-3"
+              className="absolute bottom-[58px] inset-x-3 bg-card-cream border-2 border-ink-border shadow-tactile-lg rounded-2xl p-4 space-y-3"
             >
               <div className="flex items-center justify-between">
                 <span className="font-label-sm text-label-sm uppercase text-on-surface-variant">
@@ -277,11 +286,24 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               <div className="grid grid-cols-2 gap-2.5">
                 {[
                   {
+                    to: '/journal',
+                    title: 'Road Journal',
+                    desc: 'Dispatches & gallery',
+                    icon: 'auto_stories',
+                    highlight: true,
+                  },
+                  {
                     to: '/family',
                     title: 'For My Family',
                     desc: 'Peace-of-mind brief',
                     icon: 'favorite',
                     highlight: true,
+                  },
+                  {
+                    to: '/admin',
+                    title: 'Hijinks Studio',
+                    desc: 'Composer & Sheets',
+                    icon: 'dashboard_customize',
                   },
                   {
                     to: '/playbook',

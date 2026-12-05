@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useApp } from '../context/AppContext';
 import { CORRIDOR_STOPS } from '../data/corridorStops';
 import { PhotoRelicCard } from '../components/PhotoRelicCard';
+import { PublishedCalculatorSpotlight } from '../components/PublishedCalculatorSpotlight';
 import { Cite } from '../components/Cite';
 import type { PhotoJournalEntry } from '../data/types';
 
@@ -194,7 +195,7 @@ export const HomePage: React.FC = () => {
                   alt="Compact road-trip car with two dogs driving out of snowy Pennsylvania pines into sunlit Southwest canyon road"
                   className="h-full w-full object-cover"
                 />
-                <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-canyon-ink/85 backdrop-blur-xs text-inverse-on-surface text-[11px] font-mono">
+                <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-canyon-ink/85 backdrop-blur-sm text-inverse-on-surface text-[11px] font-mono">
                   <span>35MM · BUCKS CO. → AZ</span>
                   <span className="text-primary-fixed-dim font-bold">
                     {crew.pupOneName} &amp; {crew.pupTwoName} ON BOARD
@@ -210,6 +211,11 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* ===================================================================== */}
+      {/* ADMIN PUBLISHED MOST-RECENT CALCULATOR SPOTLIGHT                      */}
+      {/* ===================================================================== */}
+      <PublishedCalculatorSpotlight showAdminLink />
 
       {/* ===================================================================== */}
       {/* 2x2 TACTILE STITCH KPI GRID (SYNCED LIVE TO CALCULATORS)              */}
@@ -259,7 +265,7 @@ export const HomePage: React.FC = () => {
             <span className="mt-1 font-label-sm text-label-sm text-secondary">
               {includePupsInCore
                 ? `$${Math.round(metrics.soloCoreSurvival)} SOLO + $${metrics.pupMonthlyTotal} PUPS`
-                : '30 MPG · $150 INS · $0 LODGING'}
+                : `${budget.mpg} MPG · $${budget.insurance} INS · $${budget.lodging} LODGING`}
             </span>
           </div>
 
@@ -273,7 +279,7 @@ export const HomePage: React.FC = () => {
               </span>
             </div>
             <div className="mt-2 font-kpi-lg text-kpi-lg text-primary tabular-nums">
-              {metrics.workdaysToBreakEven.toFixed(1)}
+              {metrics.canBreakEven ? metrics.workdaysToBreakEven.toFixed(1) : 'N/A'}
               <span className="text-sm font-bold text-on-surface-variant"> days/mo</span>
             </div>
             <span className="mt-1 font-label-sm text-label-sm text-on-surface-variant">

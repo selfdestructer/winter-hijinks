@@ -3,16 +3,23 @@ import { Link } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { CORRIDOR_STOPS } from '../data/corridorStops';
 import { PhotoRelicCard } from '../components/PhotoRelicCard';
+import { PublishedCalculatorSpotlight } from '../components/PublishedCalculatorSpotlight';
+import { PinnedSnapshotBanner } from '../components/RichPostBody';
 
 export const FamilyPage: React.FC = () => {
-  const { crew, budget, metrics, photos } = useApp();
+  const { crew, budget, metrics, photos, posts, pinnedSnapshot } = useApp();
   const [copied, setCopied] = useState(false);
+  const familyPosts = posts.filter((p) => p.status === 'published' && p.showOnFamily);
+
+  const breakEvenLabel = metrics.canBreakEven
+    ? `${metrics.workdaysToBreakEven.toFixed(1)} days/mo`
+    : 'Review Stack';
 
   const familyTextSummary = [
     `Winter Road-Trip Plan (${crew.departureTown} → Warm South) with ${crew.pupOneName} & ${crew.pupTwoName}`,
     `• Why now: Leaving cold Bucks County PA winter for 64–72°F southern winter weather so both pups stay comfortable & active.`,
     `• Lean Monthly Baseline: ~$${Math.round(metrics.totalCoreSurvival)}/mo total ($${Math.round(metrics.soloCoreSurvival)} solo survival + $${metrics.pupMonthlyTotal} pup food/vet/care, ${budget.mpg} MPG, $${budget.insurance}/mo auto insurance).`,
-    `• How Work Works: ~${metrics.workdaysToBreakEven.toFixed(1)} stacked workdays/month (remote AI/UX, verified shifts, store audits & direct local work — no risky high-mileage courier driving) covers all monthly bills.`,
+    `• How Work Works: ~${breakEvenLabel} stacked workdays (remote AI/UX, verified shifts, store audits & direct local work — no risky high-mileage courier driving) covers all monthly bills.`,
     `• Main Hubs: NC/GA warm transit → Texas (0% tax) → Tucson & Phoenix winter event season → Quartzsite desert basecamp.`,
     `• Safety & Check-Ins: Always verified face-to-face work, 5G/Starlink connectivity, updated vet/microchip papers in the glovebox, and regular checkpoint texts along the route.`,
   ].join('\n');
@@ -100,6 +107,9 @@ export const FamilyPage: React.FC = () => {
         </div>
       </section>
 
+      {/* Most Recently Saved & Exported Admin Calculator Spotlight */}
+      <PublishedCalculatorSpotlight compact />
+
       {/* Live Synced Financial Proof (Zero-Jargon) */}
       <section className="space-y-4">
         <div>
@@ -129,7 +139,7 @@ export const FamilyPage: React.FC = () => {
               Workdays to Cover Bills
             </span>
             <div className="font-kpi-lg text-kpi-lg text-primary tabular-nums">
-              ~{metrics.workdaysToBreakEven.toFixed(1)} days/mo
+              ~{breakEvenLabel}
             </div>
             <p className="text-xs text-on-surface-variant">
               Working ~1 structured day per week (shifts, local events, remote online tasks) covers 100% of core survival costs.
@@ -228,15 +238,93 @@ export const FamilyPage: React.FC = () => {
         </div>
       </section>
 
+      {/* Pinned Calculator Snapshot & Family Road Dispatches */}
+      {(pinnedSnapshot || familyPosts.length > 0) && (
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <span className="font-label-sm text-label-sm uppercase text-primary">
+                Fresh From the Road Journal
+              </span>
+              <h3 className="font-headline-md text-headline-md text-on-surface">
+                Pinned Numbers &amp; Latest Family Dispatches
+              </h3>
+            </div>
+            <Link
+              to="/journal"
+              className="tactile-pill px-3.5 py-1.5 rounded-xl bg-topo-parchment text-on-surface font-label-sm text-label-sm uppercase inline-flex items-center gap-1.5"
+            >
+              <span className="material-symbols-outlined text-[16px] text-primary">
+                auto_stories
+              </span>
+              <span>Open Full Journal</span>
+            </Link>
+          </div>
+
+          {pinnedSnapshot && <PinnedSnapshotBanner snapshot={pinnedSnapshot} compact />}
+
+          {familyPosts.length > 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {familyPosts.slice(0, 4).map((post) => (
+                <Link
+                  key={post.id}
+                  to={`/journal?post=${encodeURIComponent(post.slug)}`}
+                  className="group tactile-card rounded-2xl overflow-hidden bg-card-cream flex flex-col sm:flex-row transition-transform hover:-translate-y-0.5"
+                >
+                  {post.coverImage && (
+                    <div className="sm:w-44 aspect-[16/10] sm:aspect-auto bg-canyon-ink border-b-2 sm:border-b-0 sm:border-r-2 border-ink-border shrink-0 overflow-hidden">
+                      <img
+                        src={post.coverImage}
+                        alt={post.title}
+                        loading="lazy"
+                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      />
+                    </div>
+                  )}
+                  <div className="p-4 flex flex-col justify-between gap-2 min-w-0">
+                    <div className="space-y-1">
+                      <div className="font-mono text-[11px] font-bold text-primary">
+                        {post.date} · {post.locationLabel}
+                      </div>
+                      <h4 className="font-serif text-lg font-extrabold text-on-surface leading-snug line-clamp-2">
+                        {post.title}
+                      </h4>
+                      <p className="text-xs text-on-surface-variant line-clamp-2">
+                        {post.subtitle}
+                      </p>
+                    </div>
+                    <span className="text-xs font-extrabold text-secondary inline-flex items-center gap-1">
+                      <span>Read full dispatch</span>
+                      <span className="material-symbols-outlined text-[15px]">
+                        arrow_forward
+                      </span>
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
       {/* Shared Photo Dispatches Preview */}
       <section className="space-y-3">
-        <div>
-          <span className="font-label-sm text-label-sm uppercase text-primary">
-            Visual Dispatches From the Road
-          </span>
-          <h3 className="font-headline-md text-headline-md text-on-surface">
-            Latest Frames from {crew.pupOneName}, {crew.pupTwoName} &amp; the Camera
-          </h3>
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <span className="font-label-sm text-label-sm uppercase text-primary">
+              Visual Dispatches From the Road
+            </span>
+            <h3 className="font-headline-md text-headline-md text-on-surface">
+              Latest Frames from {crew.pupOneName}, {crew.pupTwoName} &amp; the Camera
+            </h3>
+          </div>
+          <Link
+            to="/journal?view=gallery"
+            className="text-xs font-extrabold text-primary hover:underline inline-flex items-center gap-1"
+          >
+            <span>See all {photos.length} frames</span>
+            <span className="material-symbols-outlined text-[15px]">north_east</span>
+          </Link>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {photos.slice(0, 4).map((photo) => (
