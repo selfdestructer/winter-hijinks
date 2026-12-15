@@ -1,37 +1,71 @@
 # Changelog
 
-All notable changes to **Winter Hijinks** (`https://life.ettilapse.com`) in this checkout are documented in this file.
+All notable changes to **Winter Hijinks** (`https://life.ettilapse.com`) in `/storage/emulated/0/dev/allmaps/winter-hijinks` are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
-## [Unreleased]
+## [2.2.1] — Mobile Admin Header Shortcut, Clerk Force Redirect & Studio Docs (`86797cf`)
 
 ### Fixed
-- **Pump Impulse Firewall & Cashflow Math (`src/utils/calculatorEngine.ts`):** Separated `weeklyFirewallSpend` (capped pump spend deducted from cashflow) from `weeklyImpulseLeak` (excess spend *saved* by the firewall), so tightening `firewallCapPerStop` correctly increases `twelveWkImpulseSaved` and `netAfterPersonal`.
-- **12-Week Trajectory & Dollar Distribution (`src/components/calculators/SurvivalFirewallCalc.tsx`):** Replaced static SVG bars with live `weeklyTrajectory` cumulative cash bars and normalized the 5-segment allocation bar so deficit months never overflow 100%.
-- **Daily Stack Break-Even & Hourly Guards (`src/utils/calculatorEngine.ts`, `src/components/calculators/DailyStackCalc.tsx`):** Handled `dailyNetDirect <= 0` (`canBreakEven: false`, `freeDaysPerMonth: 0`) and exact `dailyHours > 0` division instead of clamping to `0.5` or returning `0.0 days`.
-- **2026 Tax & Multi-State Checker (`src/utils/calculatorEngine.ts`, `src/components/calculators/TaxStatesCalc.tsx`):** Checked Georgia's 5% buffer against total annual income (`Math.max(gross1099Annual, totalStateGross)`), triggered 1-day states on `days > 0 || gross > 0`, enforced Schedule SE `$400` threshold on `92.35%` net earnings, and added 50% SE + 20% QBI + Federal standard deduction & 1040-ES quarterly estimates.
-- **TrustedHousesitters Breakeven & Default Snapshot (`src/components/calculators/LodgingCalc.tsx`, `src/data/defaultSiteContent.ts`, `public/content/site-content.json`):** Clarified Premium breakevens vs. Standard (8→6 sits) and Basic (11→8 sits), made the N-day lodging comparator interactive, and updated `snap-launch-baseline-2026` to match computed default formulas.
-- **Crew Persistence Key Mismatch (`src/context/AppContext.tsx`):** Aligned `crew` `localStorage` writes to `wh_crew_v3` (matching its read key) so custom pup, rig, and departure edits persist across reloads.
-- **Backdrop Blur Utility (`src/components/AppShell.tsx`, `src/pages/HomePage.tsx`):** Replaced undefined Tailwind v3 `backdrop-blur-xs` classes with valid `backdrop-blur-sm`.
-- **Shared 2026 IRS Mileage Rate Constants (`src/utils/calculatorEngine.ts`, `src/context/AppContext.tsx`):** Exported `IRS_MILEAGE_RATE_2026_H1` (`0.725`) and `IRS_MILEAGE_RATE_2026_H2` (`0.76`) from the unified calculator engine.
-
-### Added
-- **Admin ↔ Visitor ↔ Google Sheets Calculator Bridge (`src/components/CalculatorSuite.tsx`, `src/components/PublishedCalculatorSpotlight.tsx`, `src/pages/AdminStudioPage.tsx`, `src/utils/sheetsExport.ts`):** Added the full 7-calculator suite directly inside `/admin` (`Calculators Bridge` tab), `saveAndPublishCalculatorBridge()` to lock the admin's most recently used calculator and newest values into `publishedBridge` + `public/content/site-content.json`, front-facing spotlights on `/`, `/family`, `/journal`, and `/calculators`, and Google Sheets export (`CalculatorBridge`, `Snapshots`, `TripLedger`, `MileageLog`) via TSV, CSV, and Apps Script webhook.
-- **3 New Calculators (`src/components/calculators/`):**
-  - `5. Route Fuel & Runway` (`CorridorRunwayCalc.tsx`): Segment AAA gas cost, backhaul offset, savings runway, and hub gas/tax comparison.
-  - `6. Platform Mix & Yield` (`GigMixCalc.tsx`): Monthly 4-tier non-courier mix yielding true net $/hr and floor coverage with 1-click budget sync.
-  - `7. Tank & Mileage Log` (`MileageTankCalc.tsx`): Gas purchase logger with self-input `$/gal`, gallons added, `1/2` and `1/4` tank-to-empty miles, measured MPG, tank range estimator, and work vs. personal split.
-- **Direct Fuel Price Self-Input (`src/components/calculators/CalcControls.tsx`):** Replaced fuel `$/gal` sliders with direct numeric self-input fields across Survival, Corridor, Mileage, and Admin Overview.
-- **Open Graph & Twitter/X Social Metadata (`index.html`):** Added Open Graph (`og:*`), Twitter Card (`summary_large_image`), `theme-color` (`#9d3e07`), and canonical link metadata pointing to `https://life.ettilapse.com/images/hero-snow-to-sun.jpg`.
-
-### Removed
-- **Unused Dependency (`package.json`):** Removed unused `lucide-react` dependency (all icons use Google Material Symbols Outlined).
+- **Mobile Header Admin Button & Post-Login Redirect (`src/components/AppShell.tsx`, `src/components/AdminClerkGate.tsx`):** Made the signed-in **Admin** header shortcut visible on mobile viewports (`inline-flex`) and added `forceRedirectUrl="/admin"` to Clerk `<SignIn>` so admin logins reliably land in Hijinks Studio.
 
 ### Documentation
-- **Authoritative Docs & Agent Skill Alignment:** Added and verified `.agents/skills/winter-hijinks-docs/SKILL.md`, `CHANGELOG.md`, `docs/FEATURES.md`, and `docs/ARCHITECTURE.md`, and aligned `README.md` with `/storage/emulated/0/dev/allmaps/winter-hijinks`.
+- **Dedicated Hijinks Studio Manual (`docs/ADMIN_STUDIO.md`):** Added a comprehensive operator and technical guide covering Clerk authentication, all 6 Studio tabs, `RichPostBody` shortcode syntax, `PageImagesManager`, OSRM/Overpass `AdminRoutePlanner`, Google Sheets TSV/CSV/Apps Script schemas, GitHub Contents API publishing, `localStorage` reset procedures, and troubleshooting, and synchronized `README.md`, `docs/FEATURES.md`, `docs/ARCHITECTURE.md`, and `.agents/skills/winter-hijinks-docs/SKILL.md`.
+
+---
+
+## [2.2.0] — Page Images Manager, Streamlined Header & Android Build Hardening (`1f55467`)
+
+### Added
+- **1-Click Site Page Images Manager (`src/components/PageImagesManager.tsx`, `src/utils/pageImages.ts`, `src/pages/AdminStudioPage.tsx`):** Added an external reactive store (`usePageImages` backed by `wh_page_images_v1` in `localStorage`) and embedded a 1-click replacement panel at the top of Hijinks Studio's **Media & Gallery Manager** tab for swapping the **Home Page Hero** (`/`), **For My Family Hero** (`/family`), and **Winter Hubs Banner** (`/winter-hubs`) via compressed device photo upload (`1400px`, JPEG `0.82`), Studio Gallery dropdown picker, or image URL, with per-slot default reset.
+- **Android / Termux WASM & `esbuild` Build Support (`package.json`):** Added `@rollup/wasm-node` (`^4.24.0`) override for `rollup`, `ESBUILD_BINARY_PATH=${ESBUILD_BINARY_PATH:-$PREFIX/bin/esbuild}` fallback, and `--host 0.0.0.0` dev/preview flags.
+
+### Changed
+- **Dynamic Page Hero & Banner Slots (`src/pages/HomePage.tsx`, `src/pages/FamilyPage.tsx`, `src/pages/WinterHubsPage.tsx`):** Wired hero and corridor banner `<img>` elements to `usePageImages()` (`homeHero`, `familyHero`, `winterHubsBanner`).
+- **Streamlined Public Header & Mobile "More" Sheet (`src/components/AppShell.tsx`):** Removed the header paw customizer trigger from the public top bar so global navigation focuses cleanly on the Weather Thaw Pill, Snowfall Toggle, **For My Family** switch, and Clerk **Login / Admin** controls, alongside a flush `h-14` mobile bottom tab bar and 6-route **More** drawer (`/journal`, `/family`, `/admin`, `/playbook`, `/taxes-compliance`, `/sources`).
+
+---
+
+## [2.1.0] — Clerk Admin Auth, OSRM Route & POI Planner & Auto-Publish Export (`f07213a`)
+
+### Added
+- **Clerk Admin Authentication (`@clerk/react`, `src/utils/clerkConfig.ts`, `src/components/AdminClerkGate.tsx`, `src/App.tsx`, `src/components/AppShell.tsx`):**
+  - Wrapped the app in `<ClerkProvider>` when `VITE_CLERK_PUBLISHABLE_KEY` is configured (`IS_CLERK_CONFIGURED`), falling back gracefully to open local access when unset.
+  - Added `<AdminClerkGate>` on `/admin/*` enforcing admin authorization via `publicMetadata.role === 'admin'` or `VITE_ADMIN_EMAILS` (defaulting to `nick@ettilapse.com`), with hash-routed `<SignIn>` for signed-out visitors and an `Admin Access Required` sign-out screen for non-admin accounts.
+  - Added `HeaderClerkAuth` in `AppShell.tsx` displaying a tactile **Login** button when signed out and an **Admin** shortcut pill + Clerk `<UserButton />` when signed in.
+- **Corridor Route, Street View & POI Map Planner (`src/components/AdminRoutePlanner.tsx`, `src/pages/AdminStudioPage.tsx`):**
+  - Added the **Route & POI Map Planner** (`routes`) tab inside `/admin` with an interactive Leaflet map, live OSRM road geometry and leg distance/time/fuel calculations (`router.project-osrm.org` with `1.18×` Haversine fallback), OpenStreetMap Nominatim place search, 1-click Overpass API scouting for nearby dog parks, 24h vets, and campsites, interactive map-click modes (`Inspect`, `+ Click Map: Stop`, `+ Click Map: POI` across 6 categories), stop reordering, 360° Google Street View links, `localStorage` persistence (`wh_admin_route_stops_v1`, `wh_admin_route_pois_v1`), and **Export Route CSV**.
+
+### Changed
+- **Auto-Publish on Calculator Export (`src/pages/AdminStudioPage.tsx`):** Exporting active calculator rows via **Copy Active Calculator Bridge (TSV)**, **Active Calc CSV (Auto-Publishes)**, or **Send to Shared Google Sheet** now automatically runs `saveAndPublishCalculatorBridge(lastAdminCalculator, { pinSnapshot: true })` so visitor-facing spotlights and pinned snapshots always match exported spreadsheet rows.
+
+---
+
+## [2.0.0] — 7-Calculator Suite, Admin–Visitor–Sheets Bridge & `/journal` + `/admin` Studio CMS (`0717268`)
+
+### Added
+- **Expanded 7-Calculator Suite (`src/components/CalculatorSuite.tsx`, `src/utils/calculatorEngine.ts`, `src/components/calculators/`):**
+  - Unified pure math engine across all 7 tools, adding **5. Corridor Route Fuel, Backhaul & Cash Runway** (`CorridorRunwayCalc.tsx`), **6. Monthly Non-Courier Platform Mix & Hourly Yield** (`GigMixCalc.tsx`), and **7. Fuel Purchase, Tank Range (`1/2`, `1/4` to Empty) & Work/Personal Mileage Logger** (`MileageTankCalc.tsx`), plus direct numeric self-input (`NumberInputField`) for fuel `$/gal`.
+- **Admin ↔ Visitor ↔ Google Sheets Bridge (`src/components/PublishedCalculatorSpotlight.tsx`, `src/utils/sheetsExport.ts`, `src/context/AppContext.tsx`):**
+  - Embedded all 7 calculators in `/admin`, added `saveAndPublishCalculatorBridge()` to publish the most recently saved calculator + values to `publishedBridge` (`wh_published_calc_bridge_v1` and `public/content/site-content.json`), surfaced `<PublishedCalculatorSpotlight />` on `/`, `/family`, `/journal`, and `/calculators`, and built TSV, CSV, and Google Apps Script `doPost(e)` webhook exports (`CalculatorBridge`, `Snapshots`, `TripLedger`, `MileageLog`).
+- **Road Journal (`/journal`) & Hijinks Studio CMS (`/admin`) (`src/pages/JournalPage.tsx`, `src/pages/AdminStudioPage.tsx`, `src/components/RichPostBody.tsx`, `src/utils/imageCompressor.ts`):**
+  - Added `/journal` with dual **Stories** and **Full Gallery** views, tag/search filtering, pinned calculator snapshot banners, lightbox inspection, and custom Markdown embeds (`[calc:latest]`, `[calc:<id>]`, `[snapshot:<id>]`, `[gallery:id1,id2,...]`).
+  - Added `/admin` Studio with Overview & Snapshot Lab, 1-Minute Trip & Business Ledger Logger, split-pane Markdown + Block Composer, HTML5 `<canvas>` image resizer/compressor (`1280px` JPEG `0.82`), and browser-to-GitHub Contents API live publishing (`PUT public/content/site-content.json`).
+
+### Fixed
+- **Calculator Engine & Persistence Fixes (`src/utils/calculatorEngine.ts`, `src/components/calculators/*`, `src/context/AppContext.tsx`):**
+  - Separated `weeklyFirewallSpend` from `weeklyImpulseLeak` so tightening `firewallCapPerStop` accurately increases `twelveWkImpulseSaved` and `netAfterPersonal`; normalized the 5-segment budget bar and wired live 12-week cash trajectory bars.
+  - Added `canBreakEven = dailyNetDirect > 0` and zero-hour guards in `DailyStackCalc`, full Schedule SE (`$400` net threshold) + 50% SE + 20% QBI + Georgia 5% total-income checks in `TaxStatesCalc`, interactive N-day comparator in `LodgingCalc`, and aligned `wh_crew_v3` `localStorage` read/write keys.
+
+---
+
+## [0.4.0] — Asbury Park Winter 2025 Social Link Preview & `EXP 00 / 36` (`514f646`)
+
+### Added
+- **Asbury Park Open Graph & Twitter Card Preview (`index.html`, `public/images/asbury-park-winter-2025.jpg`):** Configured `og:*` and `twitter:card` (`summary_large_image`) metadata featuring `asbury-park-winter-2025.jpg`, `Winter Hijinks — Southbound with Rigatoni & Penne`, and the standfirst *"Fish heads to surface for some air & a little sun."*
+- **Lead 35mm Roll Frame (`src/data/corridorStops.ts`):** Prepended `roll-00` (`EXP 00 / 36` — *Fish Heads to Surface for Some Air & a Little Sun*, Asbury Park, NJ · Atlantic Jetty) to `DEFAULT_PHOTO_JOURNAL` (5 default frames total).
 
 ---
 
@@ -56,8 +90,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 - **8-Route Application (`src/App.tsx`):** Built `/`, `/calculators`, `/winter-hubs`, `/work`, `/playbook`, `/taxes-compliance`, `/family`, and `/sources` using React 18, TypeScript, Vite, Tailwind CSS (Google Stitch desert-topographic tokens), and Framer Motion.
-- **4 Synced Calculators (`src/pages/CalculatorsPage.tsx`):** Core Survival + Two Pups vs. Pump Impulse Firewall, Editable Daily Stacked Workday Builder, 2026 Split-Year IRS Mileage (`72.5¢` H1 / `76¢` H2) & Multi-State Tax Checker, and Lodging Arbitrage / TrustedHousesitters Breakeven.
-- **Interactive Corridor Map (`src/components/CorridorMap.tsx`):** Leaflet map covering 9 corridor waypoints (Bucks County, PA → NC → GA → TX → Tucson → Phoenix/Scottsdale → Quartzsite/Yuma, plus FL and NV/CA spurs) with **Drive South** playback.
-- **Snow-to-Sun Canvas (`src/components/SnowAtmosphere.tsx`):** Dynamic viewport snowfall tied to the active waypoint's `snowIntensity`.
-- **35mm Photo Relic Journal (`src/components/PhotoRelicCard.tsx`, `src/components/CrewPersonalizerModal.tsx`):** 4 default editorial photo cards (`EXP 01 / 36`–`EXP 31 / 36`) with SVG relic marks, lightbox inspection, and client-side device photo uploads.
-- **Work Directory, Playbook & Citations (`src/data/platforms.ts`, `src/data/checklist.ts`, `src/data/sources.ts`):** 15-platform non-courier matrix, 12-item persistent 14-day checklist, and 178 clickable research citations (`Cite.tsx`).
+- **Initial 4 Calculators, Leaflet Corridor Map, Snow Canvas & Citations:** Shipped Survival/Firewall, Daily Stack, 2026 Split Mileage/Tax, and Lodging calculators, 9-stop `CorridorMap.tsx` with **Drive South** playback, `SnowAtmosphere.tsx`, `PhotoRelicCard.tsx`, 15-platform work matrix, 14-day launch checklist, and 178 verified research citations.

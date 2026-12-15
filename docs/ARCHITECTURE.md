@@ -1,6 +1,6 @@
 # Winter Hijinks — Technical Architecture
 
-**Winter Hijinks** (`winter-hijinks`, `package.json` v`2.0.0`) is a client-side React 18 + TypeScript + Vite single-page application (SPA) styled with Google Stitch desert-topographic Tailwind tokens and deployed as static assets on Vercel (`https://life.ettilapse.com`).
+**Winter Hijinks** (`winter-hijinks`, `package.json` v`2.0.0`) is a client-side React 18 + TypeScript + Vite single-page application (SPA) styled with Google Stitch desert-topographic Tailwind tokens, optional Clerk admin authentication, and browser-to-GitHub/Sheets publishing, deployed on Vercel (`https://life.ettilapse.com`).
 
 ---
 
@@ -16,6 +16,7 @@
 │       ├── web-maps-leaflet/SKILL.md
 │       └── winter-hijinks-docs/SKILL.md
 ├── docs/
+│   ├── ADMIN_STUDIO.md
 │   ├── ARCHITECTURE.md
 │   └── FEATURES.md
 ├── public/
@@ -38,11 +39,14 @@
 │   │   │   ├── MileageTankCalc.tsx
 │   │   │   ├── SurvivalFirewallCalc.tsx
 │   │   │   └── TaxStatesCalc.tsx
+│   │   ├── AdminClerkGate.tsx
+│   │   ├── AdminRoutePlanner.tsx
 │   │   ├── AppShell.tsx
 │   │   ├── CalculatorSuite.tsx
 │   │   ├── Cite.tsx
 │   │   ├── CorridorMap.tsx
 │   │   ├── CrewPersonalizerModal.tsx
+│   │   ├── PageImagesManager.tsx
 │   │   ├── PhotoRelicCard.tsx
 │   │   ├── PublishedCalculatorSpotlight.tsx
 │   │   ├── RichPostBody.tsx
@@ -69,7 +73,9 @@
 │   │   └── WorkPage.tsx
 │   ├── utils/
 │   │   ├── calculatorEngine.ts
+│   │   ├── clerkConfig.ts
 │   │   ├── imageCompressor.ts
+│   │   ├── pageImages.ts
 │   │   └── sheetsExport.ts
 │   ├── App.tsx
 │   ├── index.css
@@ -88,54 +94,46 @@
 
 ---
 
-## 2. Tech Stack & Dependencies ([`package.json`](../package.json))
+## 2. Tech Stack, Dependencies & Android/WASM Tooling ([`package.json`](../package.json))
 
 ### Runtime Dependencies
 | Package | Version | Role in Codebase |
 | :--- | :--- | :--- |
-| `react` | `^18.3.1` | Core UI runtime (`React.StrictMode` in `src/main.tsx`) |
-| `react-dom` | `^18.3.1` | DOM mount (`createRoot`) |
-| `react-router-dom` | `^6.28.0` | Client-side routing (`BrowserRouter`, `Routes`, `Route`, `NavLink`, `Link`, `Navigate`, `useLocation`, `useNavigate`) |
-| `framer-motion` | `^11.15.0` | `AnimatePresence` + `motion` animations for mobile "More" sheet (`AppShell.tsx`), snow-thaw meter, and photo lightbox (`HomePage.tsx`) |
-| `leaflet` | `^1.9.4` | 2D interactive corridor map, OpenStreetMap tiles, custom `L.divIcon` markers, polylines, and `flyTo`/`fitBounds` (`CorridorMap.tsx`) |
-| `lucide-react` | `^0.468.0` | Studio UI icons (`AdminStudioPage.tsx`) |
-| `recharts` | `^2.15.0` | `ResponsiveContainer`, `PieChart`, and `BarChart` across `SurvivalFirewallCalc.tsx`, `WinterHubsPage.tsx`, and `WorkPage.tsx` |
+| `react` / `react-dom` | `^18.3.1` | Core UI runtime (`React.StrictMode`, `useSyncExternalStore`, `createRoot`) |
+| `react-router-dom` | `^6.28.0` | Client-side routing (`BrowserRouter`, `Routes`, `Route`, `NavLink`, `Link`, `Navigate`, `useSearchParams`) |
+| `@clerk/react` | `^6.22.1` | Conditional `<ClerkProvider>`, `<SignIn>`, `<SignOutButton>`, `<UserButton />`, `<Show>`, `useAuth`, `useUser` (`App.tsx`, `AppShell.tsx`, `AdminClerkGate.tsx`) |
+| `framer-motion` | `^11.15.0` | `AnimatePresence` + `motion` transitions for mobile "More" drawer (`AppShell.tsx`), snow-thaw meter, and photo lightboxes (`HomePage.tsx`, `JournalPage.tsx`) |
+| `leaflet` | `^1.9.4` | Imperative 2D maps, OpenStreetMap tiles, custom `L.divIcon` pins, polylines, and `flyTo`/`fitBounds` (`CorridorMap.tsx`, `AdminRoutePlanner.tsx`) |
+| `lucide-react` | `^0.468.0` | Studio, Clerk gate, route planner, and Page Images Manager iconography (`AdminStudioPage.tsx`, `AdminClerkGate.tsx`, `AdminRoutePlanner.tsx`, `PageImagesManager.tsx`) |
+| `recharts` | `^2.15.0` | `ResponsiveContainer`, `PieChart`, and `BarChart` (`SurvivalFirewallCalc.tsx`, `WinterHubsPage.tsx`, `WorkPage.tsx`) |
 
-### Dev Dependencies & Tooling
+### Dev Dependencies & Overrides
 | Package | Version | Role |
 | :--- | :--- | :--- |
-| `vite` | `^6.0.3` | Dev server & Rollup production bundler |
-| `@vitejs/plugin-react` | `^4.3.4` | React Fast Refresh & JSX transform |
+| `vite` / `@vitejs/plugin-react` | `^6.0.3` / `^4.3.4` | Dev server & Rollup production bundler |
 | `typescript` | `^5.6.3` | Strict static type checking (`tsc --noEmit`) |
-| `tailwindcss` | `^3.4.17` | Utility-first styling with Stitch design tokens |
-| `postcss` / `autoprefixer` | `^8.4.49` / `^10.4.20` | CSS processing (`postcss.config.js`) |
+| `tailwindcss` / `postcss` / `autoprefixer` | `^3.4.17` / `^8.4.49` / `^10.4.20` | Utility-first styling with Google Stitch design tokens |
 | `@types/react`, `@types/react-dom`, `@types/leaflet` | `^18.3.12`, `^18.3.1`, `^1.9.16` | TypeScript declarations |
+| `overrides.rollup` | `npm:@rollup/wasm-node@^4.24.0` | Portable WASM Rollup backend for Android/ARM64/Termux builds |
 
-### Android / `noexec`-Safe NPM Scripts
-`package.json` invokes Node entrypoints directly rather than relying on `node_modules/.bin/` symlinks:
+### Android / Termux / `noexec`-Safe NPM Scripts
+`package.json` invokes Node entrypoints directly without relying on `node_modules/.bin/` symlinks and resolves Termux's native `esbuild` binary automatically:
 - `dev`: `ESBUILD_BINARY_PATH=${ESBUILD_BINARY_PATH:-$PREFIX/bin/esbuild} node ./node_modules/vite/bin/vite.js --host 0.0.0.0 --port 5173`
 - `build`: `ESBUILD_BINARY_PATH=${ESBUILD_BINARY_PATH:-$PREFIX/bin/esbuild} node ./node_modules/typescript/bin/tsc --noEmit && ESBUILD_BINARY_PATH=${ESBUILD_BINARY_PATH:-$PREFIX/bin/esbuild} node ./node_modules/vite/bin/vite.js build`
 - `preview`: `ESBUILD_BINARY_PATH=${ESBUILD_BINARY_PATH:-$PREFIX/bin/esbuild} node ./node_modules/vite/bin/vite.js preview --host 0.0.0.0 --port 4173`
 
 ---
 
-## 3. Application Entry & Routing ([`src/main.tsx`](../src/main.tsx), [`src/App.tsx`](../src/App.tsx))
+## 3. Application Entry, Clerk Auth & Routing ([`src/App.tsx`](../src/App.tsx), [`src/utils/clerkConfig.ts`](../src/utils/clerkConfig.ts))
 
-1. `src/main.tsx` mounts `<App />` into `#root` inside `<React.StrictMode>` and imports `./index.css` (which pulls in `leaflet/dist/leaflet.css` before Tailwind layers).
-2. `src/App.tsx` composes:
-   ```tsx
-   <BrowserRouter>
-     <AppProvider>
-       <ScrollToTop />
-       <AppShell>
-         <Routes> ... </Routes>
-       </AppShell>
-     </AppProvider>
-   </BrowserRouter>
-   ```
-3. **Registered Routes:**
+1. **Conditional Clerk Provider (`src/App.tsx` + `src/utils/clerkConfig.ts`):**
+   - `CLERK_APP_ID` is `'app_3MtCFwkThLgWrGvZm04wLM7YkKG'`.
+   - `CLERK_PUBLISHABLE_KEY` reads `import.meta.env.VITE_CLERK_PUBLISHABLE_KEY`. `IS_CLERK_CONFIGURED` validates `/^pk_(test|live)_[A-Za-z0-9]+/` (ignoring `YOUR_` / `...` placeholders).
+   - `ADMIN_EMAILS` parses comma-separated `import.meta.env.VITE_ADMIN_EMAILS` (defaulting to `'nick@ettilapse.com'`). `isAdminUser(user)` returns `true` when `user.publicMetadata?.role === 'admin'` or any user email matches `ADMIN_EMAILS`.
+   - When `IS_CLERK_CONFIGURED` is `true`, `<App />` wraps `<AppRoutes />` in `<ClerkProvider publishableKey={CLERK_PUBLISHABLE_KEY} afterSignOutUrl="/">`; otherwise `<AppRoutes />` renders directly without requiring Clerk hooks or network calls in local development.
+2. **10 Registered Routes (`AppRoutes`):**
    - `/` → `HomePage`
-   - `/calculators` → `CalculatorsPage` (defaults to `publishedBridge.activeCalculator` or `?calc=<id>`)
+   - `/calculators` → `CalculatorsPage` (`<CalculatorSuite mode="visitor" />`)
    - `/winter-hubs` → `WinterHubsPage`
    - `/work` → `WorkPage`
    - `/playbook` → `PlaybookPage`
@@ -143,124 +141,103 @@
    - `/journal` → `JournalPage`
    - `/family` → `FamilyPage`
    - `/sources` → `SourcesPage`
-   - `/admin` → `AdminStudioPage`
+   - `/admin/*` → `<AdminClerkGate><AdminStudioPage /></AdminClerkGate>` *(see [`docs/ADMIN_STUDIO.md`](ADMIN_STUDIO.md) for full Clerk, Studio CMS, and persistence reference)*
    - `*` → `<Navigate to="/" replace />`
-4. **Scroll & Anchor Behavior:** `ScrollToTop` runs `window.scrollTo({ top: 0, behavior: 'auto' })` whenever `location.pathname` changes. When navigating via an inline `<Cite num={N} />` link (`/sources#src-N`), `SourcesPage` listens to `location.hash`, expands all 178 entries, clears active filters, highlights `src-N`, and calls `el.scrollIntoView({ behavior: 'smooth', block: 'center' })` after `120 ms`.
+3. **Scroll & Citation Hash Behavior:** `ScrollToTop` resets scroll on `pathname` changes; `SourcesPage` listens to `#src-N` hashes to expand all 178 sources, clear filters, highlight `#src-N`, and smooth-scroll into center view.
 
 ---
 
-## 4. State Management, Calculator Engine & Bridge ([`src/context/AppContext.tsx`](../src/context/AppContext.tsx), [`src/utils/calculatorEngine.ts`](../src/utils/calculatorEngine.ts))
+## 4. State Management & `localStorage` Persistence
 
-Shared application state is centralized in `AppProvider` and accessed via `useApp()`. On mount, `AppProvider` fetches `/content/site-content.json` and syncs newer remote `calculatorBridge` payloads (`remoteMs > lastSyncedMs && remoteMs >= localBridgeMs`) so visitors see the most recently saved & exported admin calculator and values.
+Application state is managed across `AppProvider` (`src/context/AppContext.tsx`), the external `useSyncExternalStore` page-image store (`src/utils/pageImages.ts`), and Studio feature stores (`AdminRoutePlanner.tsx`, `AdminStudioPage.tsx`; detailed in [`docs/ADMIN_STUDIO.md`](ADMIN_STUDIO.md)). On mount, `AppProvider` fetches `/content/site-content.json` (`cache: 'no-cache'`) to merge remote posts, trip logs, snapshots, and gallery frames (respecting tombstone IDs in `wh_deleted_ids_v1`) and auto-syncs newer `calculatorBridge` saves (`remoteMs > lastSyncedMs && remoteMs >= localBridgeMs`).
 
-### Persisted `localStorage` Keys
+### Complete Verified `localStorage` Key Registry (25 Keys)
 
-| State Slice | Key | Default Value | Notes |
+| Key | Owner Module | Default / Fallback | Purpose |
 | :--- | :--- | :--- | :--- |
-| `publishedBridge` | `wh_published_calc_bridge_v1` | `DEFAULT_SITE_CONTENT.calculatorBridge` | Frozen Admin Save & Export state + `activeCalculator` spotlight |
-| `lastSyncedCalcAt` | `wh_synced_calc_at_v1` | — | ISO timestamp of last synced remote `calculatorBridge` |
-| `lastAdminCalculator` | `wh_last_admin_calc_v1` | `publishedBridge.activeCalculator` | Tracks most recently active calculator tab in Admin |
-| `budget` | `tr_budget_v2` | `DEFAULT_BUDGET` | All 19 survival, pup, impulse firewall, and fun fields |
-| `includePupsInCore` | `tr_include_pups_v2` | `true` | Toggles `pupMonthlyTotal` inside `totalCoreSurvival` |
-| `dailyBlocks` | `tr_daily_blocks_v2` | `DEFAULT_DAILY_BLOCKS` | Editable daily workday stack (4 default blocks) |
-| `taxCalc` | `wh_tax_calc_v1` | `DEFAULT_TAX_CALC` | Split-year mileage, 1099 gross & multi-state stops |
-| `lodgingCalc` | `wh_lodging_calc_v1` | `DEFAULT_LODGING_CALC` | THS breakeven & N-day lodging arbitrage settings |
-| `corridorCalc` | `wh_corridor_calc_v1` | `DEFAULT_CORRIDOR_CALC` | Corridor origin/dest route fuel & savings runway |
-| `gigMixCalc` | `wh_gigmix_calc_v1` | `DEFAULT_GIG_MIX_CALC` | Monthly 4-tier non-courier mix & yield parameters |
-| `mileageCalc` | `wh_mileage_calc_v1` | `DEFAULT_MILEAGE_CALC` | Tank capacity, gauge level & fuel purchase / tank checkpoint entries |
-| `activeStopIndex` | `tr_stop_idx_v2` | `0` | Clamped to `0 <= v < CORRIDOR_STOPS.length` |
-| `crew` | `wh_crew_v3` | `DEFAULT_CREW` (`Rigatoni` & `Penne`) | Custom pup names, rig name, departure town, and departure note |
-| `userPhotos` | `tr_user_photos_v2` | `[]` | Capped at 60 compressed Data URL entries |
-| `checkedIds` | `tr_checklist_v2` | `['c4', 'c9']` | Completed 14-day checklist IDs |
-| `posts` / `tripLogs` / `snapshots` | `wh_posts_v1` / `wh_triplogs_v1` / `wh_snapshots_v1` | `DEFAULT_SITE_CONTENT` | Studio CMS posts, trip logs & pinned snapshots |
-
-### Unified Calculator Engine (`src/utils/calculatorEngine.ts`)
-`calculatorEngine.ts` exposes pure calculation helpers (`computeCoreMetrics`, `computeTaxMetrics`, `computeLodgingMetrics`, `computeCorridorMetrics`, `computeGigMixMetrics`, `computeMileageMetrics`, `buildPublishedCalculatorSummary`, `buildPublishedCalculatorBridge`) consumed uniformly by `AppContext`, `CalculatorSuite`, `PublishedCalculatorSpotlight`, `RichPostBody`, and `sheetsExport.ts`.
+| `wh_published_calc_bridge_v1` | `AppContext.tsx` | `DEFAULT_SITE_CONTENT.calculatorBridge` | Frozen Admin Save & Export state + active spotlight calculator |
+| `wh_synced_calc_at_v1` | `AppContext.tsx` | — | ISO timestamp of last synced remote `calculatorBridge` |
+| `wh_last_admin_calc_v1` | `AppContext.tsx` | `publishedBridge.activeCalculator` | Most recently active calculator tab in Admin |
+| `tr_budget_v2` | `AppContext.tsx` | `DEFAULT_BUDGET` | All 19 survival, two-pup, impulse firewall, and fun fields |
+| `tr_include_pups_v2` | `AppContext.tsx` | `true` | Toggles `pupMonthlyTotal` inside `totalCoreSurvival` |
+| `tr_daily_blocks_v2` | `AppContext.tsx` | `DEFAULT_DAILY_BLOCKS` | Editable daily workday stack (4 default blocks) |
+| `wh_tax_calc_v1` | `AppContext.tsx` | `DEFAULT_TAX_CALC` | 2026 split-year mileage, 1099 gross & multi-state stops |
+| `wh_lodging_calc_v1` | `AppContext.tsx` | `DEFAULT_LODGING_CALC` | THS breakeven & N-day lodging arbitrage settings |
+| `wh_corridor_calc_v1` | `AppContext.tsx` | `DEFAULT_CORRIDOR_CALC` | Corridor origin/dest route fuel & savings runway |
+| `wh_gigmix_calc_v1` | `AppContext.tsx` | `DEFAULT_GIG_MIX_CALC` | Monthly 4-tier non-courier mix & hourly yield |
+| `wh_mileage_calc_v1` | `AppContext.tsx` | `DEFAULT_MILEAGE_CALC` | Tank capacity, current gauge & fill-up / checkpoint entries |
+| `tr_stop_idx_v2` | `AppContext.tsx` | `0` | Active corridor stop index (`0..8`) |
+| `wh_crew_v3` | `AppContext.tsx` | `DEFAULT_CREW` (`Rigatoni` & `Penne`) | Custom pup names, rig name, departure town & note |
+| `tr_user_photos_v2` | `AppContext.tsx` | `[]` | Up to 60 compressed Data URL or linked `PhotoJournalEntry` items |
+| `wh_hidden_gallery_ids_v1` | `AppContext.tsx` | `[]` | Default photo IDs toggled hidden from the public gallery |
+| `tr_checklist_v2` | `AppContext.tsx` | `['c4', 'c9']` | Completed 14-day pre-departure checklist item IDs |
+| `wh_deleted_ids_v1` | `AppContext.tsx` | `[]` | Tombstone IDs preventing deleted items from re-merging from JSON |
+| `wh_posts_v1` | `AppContext.tsx` | `DEFAULT_SITE_CONTENT.posts` | Studio blog/dispatch posts (published & drafts) |
+| `wh_triplogs_v1` | `AppContext.tsx` | `DEFAULT_SITE_CONTENT.tripLogs` | Trip & business ledger entries |
+| `wh_snapshots_v1` | `AppContext.tsx` | `DEFAULT_SITE_CONTENT.snapshots` | Captured calculator snapshots (including `pinnedToPublic`) |
+| `wh_page_images_v1` | `pageImages.ts` | `DEFAULTS` (`homeHero`, `familyHero`, `winterHubsBanner`) | 1-click custom hero/banner overrides for `/`, `/family`, `/winter-hubs` |
+| `wh_admin_route_stops_v1` | `AdminRoutePlanner.tsx` | 9 `CORRIDOR_STOPS` | Ordered stops in Studio's OSRM Route & POI Planner |
+| `wh_admin_route_pois_v1` | `AdminRoutePlanner.tsx` | `[]` | Pinned & Overpass-scouted POIs in Studio's Route Planner |
+| `wh_sheets_webhook_v1` | `AdminStudioPage.tsx` / `CalculatorSuite.tsx` | `''` | Google Apps Script Web App URL for 1-click Sheets push |
+| `wh_gh_pat_remember_v1` | `AdminStudioPage.tsx` | `''` | Optional browser-only GitHub PAT when "Remember token" is checked |
 
 ---
 
-## 5. Components & Data Modules
+## 5. Components, Utilities & Data Modules
 
-### Core Components (`src/components/`)
+### Components (`src/components/`)
 | Component | Responsibility |
 | :--- | :--- |
-| [`AppShell.tsx`](../src/components/AppShell.tsx) | Global layout, sticky header (`ROUTE_META`, thaw pill, snow toggle, Family button, Crew button), desktop 8-route nav & footer, mobile fixed bottom tab bar (`h-[72px]`) + Framer Motion "More" drawer |
-| [`SnowAtmosphere.tsx`](../src/components/SnowAtmosphere.tsx) | Full-width HTML5 `<canvas>` (`620px` max height) rendering diagonal frost snowfall scaled by `activeStop.snowIntensity`, honoring `prefers-reduced-motion` |
-| [`CorridorMap.tsx`](../src/components/CorridorMap.tsx) | Imperative Leaflet map with OSM tiles, 3 static dashed route polylines + 1 dynamic traveled polyline, custom HTML `L.divIcon` markers, tooltips, `Drive South` (`2,400 ms` interval), `Full US` `fitBounds`, floating HUD, and clean `map.off(); map.remove();` teardown |
-| [`PhotoRelicCard.tsx`](../src/components/PhotoRelicCard.tsx) | 35mm editorial card pairing a `4:3` image with a `.film-grain` metadata plate and 4 inline SVG `RelicMark` glyphs (`horizon`, `pawtrail`, `camp`, `canyon`) |
-| [`CrewPersonalizerModal.tsx`](../src/components/CrewPersonalizerModal.tsx) | Modal for editing `CrewProfile` fields and uploading client-side photos (`<= 4,000,000` bytes via `FileReader.readAsDataURL`) stamped with active stop coordinates/temp |
+| [`AppShell.tsx`](../src/components/AppShell.tsx) | Global layout, sticky header (`ROUTE_META`, weather thaw pill, snow toggle, Family toggle, `HeaderClerkAuth` Login/Admin/`UserButton`), desktop 10-route nav & footer, flush `h-14` mobile bottom nav + 6-card Framer Motion "More" drawer |
+| [`AdminClerkGate.tsx`](../src/components/AdminClerkGate.tsx) | Protects `/admin/*` via `@clerk/react` (`SignIn`, `SignOutButton`, `isAdminUser`); bypasses cleanly when `IS_CLERK_CONFIGURED` is `false` |
+| [`AdminRoutePlanner.tsx`](../src/components/AdminRoutePlanner.tsx) | Studio Leaflet route planner with live OSRM road routing, Nominatim place search, Overpass API dog-park/vet/camp scouting, click-to-add Stop/POI, 360° Google Street View links, and CSV export |
+| [`PageImagesManager.tsx`](../src/components/PageImagesManager.tsx) | 1-click hero/banner image replacer in Studio → Media for `homeHero`, `familyHero`, and `winterHubsBanner` (device upload, gallery picker, URL, reset) |
+| [`CalculatorSuite.tsx`](../src/components/CalculatorSuite.tsx) | Shared 7-calculator container supporting `mode="visitor"` (`/calculators`) and `mode="admin"` (`/admin` Calculators Bridge) |
+| [`PublishedCalculatorSpotlight.tsx`](../src/components/PublishedCalculatorSpotlight.tsx) | Front-facing card displaying the admin's most recently saved & exported calculator (`publishedBridge`) on `/`, `/family`, and `/journal` |
+| [`RichPostBody.tsx`](../src/components/RichPostBody.tsx) | Custom Markdown + Hijinks shortcode renderer (`[calc:latest]`, `[calc:<id>]`, `[snapshot:<id>]`, `[gallery:id1,id2,...]`, `![caption](url)`) plus `PinnedSnapshotBanner` |
+| [`SnowAtmosphere.tsx`](../src/components/SnowAtmosphere.tsx) | Full-width HTML5 `<canvas>` (`620px` max height) rendering diagonal snowfall scaled by `activeStop.snowIntensity` |
+| [`CorridorMap.tsx`](../src/components/CorridorMap.tsx) | Public `/winter-hubs` Leaflet map with 9 `CORRIDOR_STOPS`, dashed spine/spur polylines, traveled progress overlay, `Drive South` playback, and weather/pup HUD |
+| [`PhotoRelicCard.tsx`](../src/components/PhotoRelicCard.tsx) | 35mm editorial card pairing a `4:3` photograph with a `.film-grain` metadata plate and 4 SVG `RelicMark` glyphs (`horizon`, `pawtrail`, `camp`, `canyon`) |
+| [`CrewPersonalizerModal.tsx`](../src/components/CrewPersonalizerModal.tsx) | Standalone modal component for editing `CrewProfile` fields and `FileReader` photo uploads (retained in `src/components/`, superseded in global header chrome by Studio Media & `PageImagesManager`) |
 | [`Cite.tsx`](../src/components/Cite.tsx) | Superscript `[N]` `<Link>` navigating to `/sources#src-N` |
 
+### Utilities (`src/utils/`)
+| Module | Exports & Responsibility |
+| :--- | :--- |
+| [`calculatorEngine.ts`](../src/utils/calculatorEngine.ts) | Pure math engine (`computeCoreMetrics`, `computeTaxMetrics`, `computeLodgingMetrics`, `computeCorridorMetrics`, `computeGigMixMetrics`, `computeMileageMetrics`, `buildPublishedCalculatorSummary`, `buildPublishedCalculatorBridge`, `IRS_MILEAGE_RATE_2026_H1`/`H2`) |
+| [`clerkConfig.ts`](../src/utils/clerkConfig.ts) | `CLERK_APP_ID`, `CLERK_PUBLISHABLE_KEY`, `IS_CLERK_CONFIGURED`, `ADMIN_EMAILS`, and `isAdminUser()` |
+| [`pageImages.ts`](../src/utils/pageImages.ts) | `PAGE_IMAGE_SLOTS`, `usePageImages()` (`useSyncExternalStore`), `setPageImage()`, and `resetPageImage()` |
+| [`sheetsExport.ts`](../src/utils/sheetsExport.ts) | `APPS_SCRIPT_SNIPPET` (`doPost(e)` for `CalculatorBridge`, `Snapshots`, `TripLedger`, `MileageLog`), `buildCalculatorBridgeRows()`, `buildMileageLogRows()`, `dispatchToSheetsWebhook()`, `escapeCsvCell()` |
+| [`imageCompressor.ts`](../src/utils/imageCompressor.ts) | HTML5 `<canvas>` JPEG compressor (`compressImageFile`), UTF-8 Base64 encoder for GitHub API (`encodeUtf8ToBase64`), `slugifyTitle`, `triggerTextDownload`, `copyToClipboardSafe` |
+
 ### Data Modules (`src/data/`)
-| Module | Exports | Structure & Size |
-| :--- | :--- | :--- |
-| [`types.ts`](../src/data/types.ts) | `TaxTier`, `CorridorStop`, `DailyBlock`, `PlatformEntry`, `PhotoJournalEntry`, `BudgetState`, `CrewProfile` | Shared domain interfaces |
-| [`corridorStops.ts`](../src/data/corridorStops.ts) | `CORRIDOR_STOPS`, `DEFAULT_PHOTO_JOURNAL`, `AAA_GAS_NOV_2026` | 9 corridor stops (`order: 0..8`), 4 default photo frames (`EXP 01 / 36`–`EXP 31 / 36`), 6-row Nov 2026 gas dataset |
-| [`platforms.ts`](../src/data/platforms.ts) | `DEFAULT_DAILY_BLOCKS`, `PLATFORM_MATRIX`, `SKIP_IN_2026`, `PAY_BANDS_2026` | 4 workday blocks, 15 non-courier platforms, 4 skip warnings, 6 hourly pay bands |
-| [`checklist.ts`](../src/data/checklist.ts) | `ChecklistPhase`, `FOUR_HORIZONS`, `LAUNCH_CHECKLIST_PHASES`, `STATE_TAX_RULES` | 4 advance-planning horizons, 4 checklist phases (12 items `c1`–`c12`), 3 state tax tiers |
-| [`sources.ts`](../src/data/sources.ts) | `SourceEntry`, `ALL_SOURCES` | 178 numbered citations (`RAW_SOURCES`) auto-categorized by `classifySource(num, url)` in precedence order: `Taxes & Mileage` → `Insurance & Screening` → `Lodging & Events` → `Tools & Fuel` → `Platforms & Pay` |
+| Module | Exports & Structure |
+| :--- | :--- |
+| [`types.ts`](../src/data/types.ts) | Domain interfaces for stops, calculators, `PublishedCalculatorBridge`, `BlogPost` (including optional Block Builder types `PostBlock`/`PostTheme`), `TripLogEntry`, `CalculatorSnapshot`, `SiteContentPayload`, `BudgetState`, `CrewProfile` |
+| [`corridorStops.ts`](../src/data/corridorStops.ts) | `CORRIDOR_STOPS` (9 stops `order: 0..8`), `DEFAULT_PHOTO_JOURNAL` (5 frames `roll-00` `EXP 00 / 36` Asbury Park through `roll-04` `EXP 31 / 36` Quartzsite), `AAA_GAS_NOV_2026` (6 rows) |
+| [`defaultSiteContent.ts`](../src/data/defaultSiteContent.ts) | `DEFAULT_SITE_CONTENT` seed payload (Asbury Park lead dispatch, Bucks County prep trip log, `snap-launch-baseline-2026` pinned snapshot, default `calculatorBridge`) |
+| [`platforms.ts`](../src/data/platforms.ts) | `DEFAULT_DAILY_BLOCKS` (4 blocks), `PLATFORM_MATRIX` (15 platforms), `SKIP_IN_2026` (4 warnings), `PAY_BANDS_2026` (6 pay bands) |
+| [`checklist.ts`](../src/data/checklist.ts) | `FOUR_HORIZONS` (4 horizons), `LAUNCH_CHECKLIST_PHASES` (4 phases, 12 items `c1`–`c12`), `STATE_TAX_RULES` (3 state tax tiers) |
+| [`sources.ts`](../src/data/sources.ts) | `ALL_SOURCES` — 178 numbered research citations auto-categorized by `classifySource(num, url)` |
 
 ---
 
 ## 6. Design System & Styling ([`tailwind.config.js`](../tailwind.config.js), [`src/index.css`](../src/index.css))
 
-### Google Stitch Color Tokens
-- **Surfaces & Parchment:** `surface` / `background` / `surface-bright` (`#fef9ef`), `card-cream` (`#fffdf9`), `surface-container-low` (`#f8f3e9`), `surface-container` (`#f2ede3`), `topo-parchment` (`#efe7d6`), `surface-container-high` (`#ede8de`), `surface-container-highest` / `surface-variant` (`#e7e2d8`), `surface-dim` (`#dedad0`), `track-tan` (`#d6cbb8`).
-- **Ink & Borders:** `canyon-ink` (`#161412`), `ink-border` (`#1c1917`), `on-surface` / `on-background` (`#1d1c16`), `inverse-surface` (`#32302a`), `on-surface-variant` (`#57423a`), `outline` (`#8a7268`), `outline-variant` (`#ddc0b5`).
-- **Semantic Accents:**
-  - **Ochre Primary:** `primary` (`#9d3e07`), `primary-container` (`#bd5621`), `primary-fixed` (`#ffdbcd`), `primary-fixed-dim` (`#ffb596`), `on-primary-fixed` (`#360f00`).
-  - **Sage Secondary:** `secondary` (`#3a684d`), `secondary-container` (`#b9ebc9`), `secondary-fixed` (`#bceecc`), `secondary-fixed-dim` (`#a0d2b1`), `on-secondary-container` (`#3e6c51`).
-  - **Rust Tertiary / Error:** `tertiary` (`#a73131`), `tertiary-container` (`#c94947`), `tertiary-fixed` (`#ffdad7`), `error` (`#ba1a1a`).
-  - **Snow Atmosphere:** `frost-slate` (`#dce6f2`), `frost-ink` (`#243b55`).
-
-### Typography, Elevation & Custom CSS
-- **Fonts (`index.html` + `tailwind.config.js`):** `Inter` (`font-sans`), `Fraunces` (`font-serif`), `JetBrains Mono` (`font-mono`), plus Google **Material Symbols Outlined** (`.material-symbols-outlined` / `.material-symbols-filled`).
-- **Custom Type Scale:** `display-lg` (`48/54`), `display-lg-mobile` (`30/36`), `headline-lg` (`36/42`), `headline-lg-mobile` (`28/34`), `headline-md` (`24/30`), `headline-sm` (`18/24`), `kpi-lg` (`30/36`), `kpi-md` (`20/26`), `body-lg` (`18/28`), `body-md` (`15/24`), `body-sm` (`14/20`), `label-md` (`12/16`), `label-sm` (`11/14`).
-- **Tactile Utilities (`src/index.css`):**
-  - `.tactile-card`, `.tactile-parchment`, `.tactile-ink`, `.tactile-pill` (with active press translate) using `2px solid #1c1917` borders and hard offset shadows (`tactile-lg` `4px 4px`, `tactile-md` `3px 3px`, `tactile-sm` `2px 2px`, `tactile-ochre`, `tactile-sage`).
-  - Custom range input styling (`input[type="range"].stitch-slider` with ochre default and `.sage` variant).
-  - Global body topographic radial background, `.film-grain` dot texture, `.no-scrollbar`, safe-area helpers (`.pt-safe`, `.pb-safe`), Leaflet sepia tile filter & tactile popup styling, and a global `@media (prefers-reduced-motion: reduce)` override.
+- **Google Stitch Color Tokens:**
+  - **Surfaces & Parchment:** `surface` (`#fef9ef`), `card-cream` (`#fffdf9`), `surface-container-low` (`#f8f3e9`), `surface-container` (`#f2ede3`), `topo-parchment` (`#efe7d6`), `track-tan` (`#d6cbb8`).
+  - **Ink & Borders:** `canyon-ink` (`#161412`), `ink-border` (`#1c1917`), `on-surface` (`#1d1c16`), `on-surface-variant` (`#57423a`).
+  - **Accents & Atmosphere:** Ochre `primary` (`#9d3e07`) / `primary-fixed` (`#ffdbcd`), Sage `secondary` (`#3a684d`) / `secondary-container` (`#b9ebc9`), Rust `tertiary` (`#a73131`), and Snow `frost-slate` (`#dce6f2`) / `frost-ink` (`#243b55`).
+- **Typography & Tactile Utilities:** `Inter` (`font-sans`), `Fraunces` (`font-serif`), `JetBrains Mono` (`font-mono`), Google **Material Symbols Outlined**, plus `lucide-react` inside Studio/Clerk components; `.tactile-card`, `.tactile-parchment`, `.tactile-ink`, `.tactile-pill` (`2px solid #1c1917` borders + offset shadows), `.stitch-slider`, and `.film-grain`.
 
 ---
 
-## 7. Build, Bundle Splitting & Deployment
+## 7. Build, Bundle Splitting, Social Metadata & Deployment
 
-### Vite Configuration ([`vite.config.ts`](../vite.config.ts))
-- Dev server pinned to `127.0.0.1:5173`.
-- Rollup `manualChunks` splits heavy third-party libraries into four cacheable vendor chunks:
-  - `vendor-react`: `react`, `react-dom`, `react-router-dom`
-  - `vendor-charts`: `recharts`
-  - `vendor-map`: `leaflet`
-  - `vendor-motion`: `framer-motion`
-
-### TypeScript ([`tsconfig.json`](../tsconfig.json))
-- Targets `ES2020`, `moduleResolution: "bundler"`, `jsx: "react-jsx"`, `strict: true`, `noEmit: true`, `isolatedModules: true`, scoped to `src`.
-
-### HTML Shell ([`index.html`](../index.html)) & Static Assets (`public/images/`)
-- Sets `viewport-fit=cover`, page `<title>` (`Winter Hijinks — Southbound Road-Trip & Pup Playbook (2026–2027)`), `<meta name="description">`, Open Graph (`og:*`) and Twitter/X Card (`summary_large_image`) tags pointing to `https://life.ettilapse.com/images/hero-snow-to-sun.jpg`, `theme-color` (`#9d3e07`), canonical link (`https://life.ettilapse.com/`), and Google Fonts / Material Symbols `<link>` tags.
-- Static imagery served from `public/images/`: `hero-snow-to-sun.jpg`, `pups-copilots.jpg`, `camp-coffee-journal.jpg`, `desert-corridor-sunset.jpg`.
-
-### Vercel SPA Routing ([`vercel.json`](../vercel.json))
-```json
-{
-  "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
-  ]
-}
-```
-Routes all direct deep links (`/family`, `/calculators`, `/winter-hubs`, `/sources#src-139`) to `index.html` so React Router resolves them cleanly on `https://life.ettilapse.com`.
-
----
-
-## 8. Installed Agent Skills (`.agents/skills/`)
-
-Verified project-local skills in `/storage/emulated/0/dev/allmaps/winter-hijinks/.agents/skills/`:
-- `winter-hijinks-docs` — Documentation & release-notes standards for this repository.
-- `frontend-design` — Intentional editorial UI design guidance.
-- `animate` — Purposeful motion design and transition budgets.
-- `photo-relic-editorial` — 35mm photograph + warm paper Photo Relic card composition.
-- `web-maps-leaflet` — Leaflet initialization, `L.divIcon`, and clean unmount patterns.
-
+- **Vite Config ([`vite.config.ts`](../vite.config.ts)):** Splits third-party vendor bundles into `vendor-react` (`react`, `react-dom`, `react-router-dom`), `vendor-charts` (`recharts`), `vendor-map` (`leaflet`), and `vendor-motion` (`framer-motion`). (`package.json` scripts override `--host 0.0.0.0` at runtime.)
+- **HTML Shell & Open Graph Preview ([`index.html`](../index.html)):**
+  - `<title>`: `Winter Hijinks — Southbound with Rigatoni & Penne`
+  - Description & social copy: *"“Fish heads to surface for some air & a little sun.” Leaving Bucks County, PA for warm southern sun with Rigatoni & Penne — live budget math, interactive route map, and family safety plan."*
+  - Open Graph (`og:image`, `og:image:secure_url`) and Twitter Card (`summary_large_image`, `twitter:image`) point to `https://life.ettilapse.com/images/asbury-park-winter-2025.jpg`, with `theme-color` `#9d3e07` and canonical URL `https://life.ettilapse.com/`.
+- **Static Imagery (`public/images/`):** `asbury-park-winter-2025.jpg`, `hero-snow-to-sun.jpg`, `pups-copilots.jpg`, `camp-coffee-journal.jpg`, `desert-corridor-sunset.jpg`.
+- **Vercel SPA Routing ([`vercel.json`](../vercel.json)):** Rewrites `/(.*)` → `/index.html` so deep links (`/family`, `/journal`, `/admin`, `/calculators?calc=tax`, `/sources#src-139`) resolve cleanly on `https://life.ettilapse.com`.
