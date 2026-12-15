@@ -37,7 +37,7 @@ const ClerkGateInner: React.FC<AdminClerkGateProps> = ({ children }) => {
           </p>
         </div>
 
-        <SignIn routing="hash" fallbackRedirectUrl="/admin" />
+        <SignIn routing="hash" forceRedirectUrl="/admin" fallbackRedirectUrl="/admin" />
 
         <Link
           to="/"

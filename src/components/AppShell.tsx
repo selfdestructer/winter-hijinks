@@ -30,7 +30,7 @@ const HeaderClerkAuth: React.FC<{ onGoAdmin: () => void }> = ({ onGoAdmin }) => 
               type="button"
               onClick={onGoAdmin}
               title="Open Hijinks Studio Admin"
-              className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container border-2 border-ink-border shadow-[2px_2px_0px_#1c1917] font-label-sm text-label-sm uppercase hover:opacity-90 transition-opacity"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container border-2 border-ink-border shadow-[2px_2px_0px_#1c1917] font-label-sm text-label-sm uppercase hover:opacity-90 transition-opacity"
             >
               <span className="material-symbols-outlined text-[14px]">admin_panel_settings</span>
               <span>Admin</span>
