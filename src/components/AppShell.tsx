@@ -5,7 +5,6 @@ import { Show, UserButton, useUser } from '@clerk/react';
 import { useApp } from '../context/AppContext';
 import { IS_CLERK_CONFIGURED, isAdminUser } from '../utils/clerkConfig';
 import { SnowAtmosphere } from './SnowAtmosphere';
-import { CrewPersonalizerModal } from './CrewPersonalizerModal';
 
 const HeaderClerkAuth: React.FC<{ onGoAdmin: () => void }> = ({ onGoAdmin }) => {
   const { user } = useUser();
@@ -77,7 +76,6 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const navigate = useNavigate();
   const { activeStop, thawSouthStep, snowEnabled, setSnowEnabled, crew } = useApp();
   const [moreOpen, setMoreOpen] = useState(false);
-  const [crewOpen, setCrewOpen] = useState(false);
 
   const meta = ROUTE_META[location.pathname] ?? ROUTE_META['/'];
   const isFamilyPage = location.pathname === '/family';
@@ -170,16 +168,6 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 <span>Login</span>
               </button>
             )}
-
-            {/* Crew & Pups Personalizer Button */}
-            <button
-              type="button"
-              onClick={() => setCrewOpen(true)}
-              title={`Customize ${crew.pupOneName} & ${crew.pupTwoName} or upload road photos`}
-              className="w-9 h-9 rounded-full bg-primary text-on-primary border-2 border-ink-border shadow-[2px_2px_0px_#1c1917] flex items-center justify-center hover:bg-primary-container transition-colors"
-            >
-              <span className="material-symbols-outlined text-[18px]">pets</span>
-            </button>
           </div>
         </div>
 
@@ -325,17 +313,6 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 <span className="font-label-sm text-label-sm uppercase text-on-surface-variant">
                   More Playbook Routes
                 </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMoreOpen(false);
-                    setCrewOpen(true);
-                  }}
-                  className="text-xs font-extrabold text-primary flex items-center gap-1"
-                >
-                  <span className="material-symbols-outlined text-[15px]">pets</span>
-                  Edit Pups &amp; Photos
-                </button>
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
@@ -403,9 +380,6 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           </motion.div>
         )}
       </AnimatePresence>
-
-      {/* Personalizer Modal */}
-      <CrewPersonalizerModal open={crewOpen} onClose={() => setCrewOpen(false)} />
     </div>
   );
 };

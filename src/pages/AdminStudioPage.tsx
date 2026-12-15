@@ -41,6 +41,7 @@ import type { BlogPost, PhotoJournalEntry, TripLogEntry } from '../data/types';
 import { RichPostBody } from '../components/RichPostBody';
 import { CalculatorSuite } from '../components/CalculatorSuite';
 import { AdminRoutePlanner } from '../components/AdminRoutePlanner';
+import { PageImagesManager } from '../components/PageImagesManager';
 import { CALCULATOR_META } from '../utils/calculatorEngine';
 import {
   APPS_SCRIPT_SNIPPET,
@@ -2203,6 +2204,8 @@ export const AdminStudioPage: React.FC = () => {
           {/* =============================================================== */}
           {activeTab === 'media' && (
             <div className="space-y-5">
+              <PageImagesManager galleryMedia={allMedia} onNotify={notify} />
+
               {/* Upload / Add by URL Panel */}
               <div className="tactile-card rounded-2xl p-5 bg-card-cream space-y-4">
                 <div className="border-b-2 border-ink-border/15 pb-3">

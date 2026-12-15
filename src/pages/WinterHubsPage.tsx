@@ -12,6 +12,7 @@ import {
 import { CorridorMap } from '../components/CorridorMap';
 import { AAA_GAS_NOV_2026, CORRIDOR_STOPS } from '../data/corridorStops';
 import { useApp } from '../context/AppContext';
+import { usePageImages } from '../utils/pageImages';
 
 type SortKey = 'order' | 'gas' | 'temp' | 'demand' | 'pup';
 
@@ -69,6 +70,7 @@ const MEGA_EVENTS_2027 = [
 
 export const WinterHubsPage: React.FC = () => {
   const { activeStop, setActiveStopIndex, crew } = useApp();
+  const pageImages = usePageImages();
   const [sortBy, setSortBy] = useState<SortKey>('order');
   const [taxFilter, setTaxFilter] = useState<'All' | '0% Wage Tax' | 'Buffer State' | '1-Day Trigger'>('All');
 
@@ -383,7 +385,7 @@ export const WinterHubsPage: React.FC = () => {
 
           <div className="tactile-card rounded-2xl overflow-hidden">
             <img
-              src="/images/desert-corridor-sunset.jpg"
+              src={pageImages.winterHubsBanner}
               alt="Sonoran desert highway stretching toward saguaro cacti and sunlit mesas at golden hour"
               className="w-full h-44 object-cover border-b-2 border-ink-border"
             />

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useApp } from '../context/AppContext';
+import { usePageImages } from '../utils/pageImages';
 import { CORRIDOR_STOPS } from '../data/corridorStops';
 import { PhotoRelicCard } from '../components/PhotoRelicCard';
 import { PublishedCalculatorSpotlight } from '../components/PublishedCalculatorSpotlight';
@@ -23,6 +24,7 @@ export const HomePage: React.FC = () => {
     setIncludePupsInCore,
   } = useApp();
 
+  const pageImages = usePageImages();
   const [lightboxPhoto, setLightboxPhoto] = useState<PhotoJournalEntry | null>(null);
 
   const warmthPct = Math.round(
@@ -191,7 +193,7 @@ export const HomePage: React.FC = () => {
             <div className="rounded-xl overflow-hidden border-2 border-ink-border shadow-tactile-md bg-canyon-ink">
               <div className="relative aspect-[16/10] w-full overflow-hidden">
                 <img
-                  src="/images/hero-snow-to-sun.jpg"
+                  src={pageImages.homeHero}
                   alt="Compact road-trip car with two dogs driving out of snowy Pennsylvania pines into sunlit Southwest canyon road"
                   className="h-full w-full object-cover"
                 />

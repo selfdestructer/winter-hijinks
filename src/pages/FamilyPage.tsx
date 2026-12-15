@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
+import { usePageImages } from '../utils/pageImages';
 import { CORRIDOR_STOPS } from '../data/corridorStops';
 import { PhotoRelicCard } from '../components/PhotoRelicCard';
 import { PublishedCalculatorSpotlight } from '../components/PublishedCalculatorSpotlight';
@@ -8,6 +9,7 @@ import { PinnedSnapshotBanner } from '../components/RichPostBody';
 
 export const FamilyPage: React.FC = () => {
   const { crew, budget, metrics, photos, posts, pinnedSnapshot } = useApp();
+  const pageImages = usePageImages();
   const [copied, setCopied] = useState(false);
   const familyPosts = posts.filter((p) => p.status === 'published' && p.showOnFamily);
 
@@ -95,7 +97,7 @@ export const FamilyPage: React.FC = () => {
           <div className="lg:col-span-5">
             <div className="rounded-xl overflow-hidden border-2 border-ink-border shadow-tactile-md">
               <img
-                src="/images/pups-copilots.jpg"
+                src={pageImages.familyHero}
                 alt="Two adventure dogs resting comfortably on a warm wool camp blanket looking over sunlit desert mesas"
                 className="w-full aspect-[4/3] object-cover"
               />
