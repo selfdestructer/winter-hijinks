@@ -40,6 +40,7 @@ import { CORRIDOR_STOPS } from '../data/corridorStops';
 import type { BlogPost, PhotoJournalEntry, TripLogEntry } from '../data/types';
 import { RichPostBody } from '../components/RichPostBody';
 import { CalculatorSuite } from '../components/CalculatorSuite';
+import { AdminRoutePlanner } from '../components/AdminRoutePlanner';
 import { CALCULATOR_META } from '../utils/calculatorEngine';
 import {
   APPS_SCRIPT_SNIPPET,
@@ -56,7 +57,7 @@ import {
   triggerTextDownload,
 } from '../utils/imageCompressor';
 
-type StudioTab = 'overview' | 'calculators' | 'composer' | 'media' | 'export';
+type StudioTab = 'overview' | 'calculators' | 'routes' | 'composer' | 'media' | 'export';
 
 export const AdminStudioPage: React.FC = () => {
   const {
@@ -750,6 +751,14 @@ export const AdminStudioPage: React.FC = () => {
       sub: 'Edit any calc, save & push to Sheets',
       icon: Calculator,
       badge: CALCULATOR_META[lastAdminCalculator].shortLabel.split('.')[0],
+    },
+    {
+      id: 'routes',
+      label: 'Route & POI Map Planner',
+      shortLabel: 'Route Map',
+      sub: 'OSM/OSRM stops, Street View & CSV',
+      icon: Compass,
+      badge: String(CORRIDOR_STOPS.length),
     },
     {
       id: 'composer',
@@ -1527,6 +1536,10 @@ export const AdminStudioPage: React.FC = () => {
           {/* =============================================================== */}
           {/* TAB 2: STORY & BLOG COMPOSER                                    */}
           {/* =============================================================== */}
+          {activeTab === 'routes' && (
+            <AdminRoutePlanner onNotify={notify} />
+          )}
+
           {activeTab === 'composer' && (
             <div className="space-y-4">
               {/* Post Switcher & Status Strip */}
@@ -2547,11 +2560,14 @@ export const AdminStudioPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={async () => {
+                          const { bridge: latest } = saveAndPublishCalculatorBridge(lastAdminCalculator, {
+                            pinSnapshot: true,
+                          });
                           await copyToClipboardSafe(
-                            buildCalculatorBridgeRows(publishedBridge, '\t')
+                            buildCalculatorBridgeRows(latest, '\t')
                           );
                           notify(
-                            `Copied "${publishedBridge.summary.shortLabel}" Bridge (TSV) — paste into Google Sheets!`
+                            `Published "${latest.summary.shortLabel}" live & copied TSV for Google Sheets!`
                           );
                         }}
                         className="tactile-pill p-3 rounded-xl bg-primary-fixed/35 text-left space-y-0.5"
@@ -2634,17 +2650,23 @@ export const AdminStudioPage: React.FC = () => {
                     <div className="flex flex-wrap gap-2">
                       <button
                         type="button"
-                        onClick={() =>
+                        onClick={() => {
+                          const { bridge: latest } = saveAndPublishCalculatorBridge(lastAdminCalculator, {
+                            pinSnapshot: true,
+                          });
                           triggerTextDownload(
                             `winter-hijinks-calc-bridge-${todayIso}.csv`,
-                            buildCalculatorBridgeRows(publishedBridge, ','),
+                            buildCalculatorBridgeRows(latest, ','),
                             'text/csv;charset=utf-8'
-                          )
-                        }
+                          );
+                          notify(
+                            `Published "${latest.summary.shortLabel}" live to page & downloaded CSV!`
+                          );
+                        }}
                         className="tactile-pill px-3 py-2 rounded-xl bg-primary-fixed/40 text-xs font-extrabold inline-flex items-center gap-1.5"
                       >
                         <Download className="w-3.5 h-3.5 text-primary" />
-                        <span>Active Calc CSV</span>
+                        <span>Active Calc CSV (Auto-Publishes)</span>
                       </button>
 
                       <button

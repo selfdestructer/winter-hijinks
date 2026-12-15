@@ -1,9 +1,50 @@
 import React, { useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Show, UserButton, useUser } from '@clerk/react';
 import { useApp } from '../context/AppContext';
+import { IS_CLERK_CONFIGURED, isAdminUser } from '../utils/clerkConfig';
 import { SnowAtmosphere } from './SnowAtmosphere';
 import { CrewPersonalizerModal } from './CrewPersonalizerModal';
+
+const HeaderClerkAuth: React.FC<{ onGoAdmin: () => void }> = ({ onGoAdmin }) => {
+  const { user } = useUser();
+  const isAdmin = isAdminUser(user);
+
+  return (
+    <>
+      <Show when="signed-out">
+        <button
+          type="button"
+          onClick={onGoAdmin}
+          title="Sign in to Hijinks Studio Admin"
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-canyon-ink text-inverse-on-surface border-2 border-ink-border shadow-[2px_2px_0px_#1c1917] font-label-sm text-label-sm uppercase hover:opacity-90 transition-opacity active:translate-y-0.5"
+        >
+          <span className="material-symbols-outlined text-[15px]">login</span>
+          <span>Login</span>
+        </button>
+      </Show>
+      <Show when="signed-in">
+        <div className="flex items-center gap-1.5">
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={onGoAdmin}
+              title="Open Hijinks Studio Admin"
+              className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container border-2 border-ink-border shadow-[2px_2px_0px_#1c1917] font-label-sm text-label-sm uppercase hover:opacity-90 transition-opacity"
+            >
+              <span className="material-symbols-outlined text-[14px]">admin_panel_settings</span>
+              <span>Admin</span>
+            </button>
+          )}
+          <div className="flex items-center justify-center rounded-full border-2 border-ink-border shadow-[2px_2px_0px_#1c1917] bg-surface">
+            <UserButton />
+          </div>
+        </div>
+      </Show>
+    </>
+  );
+};
 
 const ROUTE_META: Record<string, { title: string; subtitle: string }> = {
   '/': { title: 'Winter Hijinks', subtitle: 'Southbound Field Edition · 2026–2027' },
@@ -15,7 +56,7 @@ const ROUTE_META: Record<string, { title: string; subtitle: string }> = {
   '/journal': { title: 'Journal & Gallery', subtitle: 'Dispatches · 35mm Roll · Snapshots' },
   '/family': { title: 'For My Family', subtitle: 'Plain-English Safety & Math Brief' },
   '/sources': { title: 'Sources (178)', subtitle: 'Verified Research Citations' },
-  '/admin': { title: 'Hijinks Studio', subtitle: 'Composer · Media · Sheets & Publish' },
+  '/admin': { title: 'Hijinks Studio', subtitle: 'Composer · Media · Route Planner & Publish' },
 };
 
 const DESKTOP_NAV = [
@@ -64,7 +105,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             </div>
           </NavLink>
 
-          {/* Right: Live Snow-to-Sun Chip + Family Toggle + Crew Button */}
+          {/* Right: Live Snow-to-Sun Chip + Family Toggle + Login + Crew Button */}
           <div className="flex items-center gap-2 shrink-0">
             {/* Interactive Weather Thaw Pill */}
             <button
@@ -115,6 +156,20 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               </span>
               <span>{isFamilyPage ? 'Back to Planner' : 'For My Family'}</span>
             </button>
+
+            {/* Clerk Login / UserButton */}
+            {IS_CLERK_CONFIGURED ? (
+              <HeaderClerkAuth onGoAdmin={() => navigate('/admin')} />
+            ) : (
+              <button
+                type="button"
+                onClick={() => navigate('/admin')}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-canyon-ink text-inverse-on-surface border-2 border-ink-border shadow-[2px_2px_0px_#1c1917] font-label-sm text-label-sm uppercase"
+              >
+                <span className="material-symbols-outlined text-[15px]">login</span>
+                <span>Login</span>
+              </button>
+            )}
 
             {/* Crew & Pups Personalizer Button */}
             <button
