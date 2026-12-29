@@ -6,6 +6,7 @@ import type { PhotoJournalEntry } from '../data/types';
 import { PhotoRelicCard } from '../components/PhotoRelicCard';
 import { PublishedCalculatorSpotlight } from '../components/PublishedCalculatorSpotlight';
 import { PinnedSnapshotBanner, RichPostBody } from '../components/RichPostBody';
+import { JournalReactionsAndNotes } from '../components/JournalReactionsAndNotes';
 
 export const JournalPage: React.FC = () => {
   const { posts, photos, pinnedSnapshot, crew } = useApp();
@@ -222,67 +223,71 @@ export const JournalPage: React.FC = () => {
                 })}
               </aside>
 
-              {/* Main Story Reader Plate (8 cols on desktop) */}
+              {/* Main Story Reader Plate + Reactions & Trail Notes (8 cols on desktop) */}
               {selectedPost && (
-                <article className="lg:col-span-8 tactile-card rounded-2xl overflow-hidden bg-card-cream">
-                  {selectedPost.coverImage && (
-                    <div
-                      onClick={() =>
-                        setLightboxPhoto({
-                          id: selectedPost.id + '-cover',
-                          frameNumber: 'DISPATCH COVER',
-                          title: selectedPost.title,
-                          location: selectedPost.locationLabel,
-                          coords: '35MM FIELD PLATE',
-                          dateTag: selectedPost.date,
-                          imageUrl: selectedPost.coverImage,
-                          caption: selectedPost.subtitle,
-                          relicStyle: 'horizon',
-                          accentColor: '#9d3e07',
-                        })
-                      }
-                      className="relative aspect-[16/9] max-h-[440px] w-full bg-canyon-ink border-b-2 border-ink-border overflow-hidden cursor-pointer group"
-                    >
-                      <img
-                        src={selectedPost.coverImage}
-                        alt={selectedPost.title}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                <div className="lg:col-span-8 space-y-6">
+                  <article className="tactile-card rounded-2xl overflow-hidden bg-card-cream">
+                    {selectedPost.coverImage && (
+                      <div
+                        onClick={() =>
+                          setLightboxPhoto({
+                            id: selectedPost.id + '-cover',
+                            frameNumber: 'DISPATCH COVER',
+                            title: selectedPost.title,
+                            location: selectedPost.locationLabel,
+                            coords: '35MM FIELD PLATE',
+                            dateTag: selectedPost.date,
+                            imageUrl: selectedPost.coverImage,
+                            caption: selectedPost.subtitle,
+                            relicStyle: 'horizon',
+                            accentColor: '#9d3e07',
+                          })
+                        }
+                        className="relative aspect-[16/9] max-h-[440px] w-full bg-canyon-ink border-b-2 border-ink-border overflow-hidden cursor-pointer group"
+                      >
+                        <img
+                          src={selectedPost.coverImage}
+                          alt={selectedPost.title}
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                        />
+                        <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-canyon-ink/85 backdrop-blur-sm text-inverse-on-surface font-mono text-[11px]">
+                          <span>{selectedPost.locationLabel}</span>
+                          <span className="text-primary-fixed-dim">{selectedPost.date}</span>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="p-5 sm:p-8 space-y-5">
+                      <header className="space-y-3 border-b-2 border-ink-border/15 pb-5">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {selectedPost.tags.map((t) => (
+                            <span
+                              key={t}
+                              className="px-2.5 py-0.5 rounded-full bg-topo-parchment border border-ink-border/40 font-label-sm text-[10px] uppercase text-on-surface"
+                            >
+                              {t}
+                            </span>
+                          ))}
+                        </div>
+                        <h1 className="font-serif text-2xl sm:text-4xl font-extrabold text-on-surface leading-tight">
+                          {selectedPost.title}
+                        </h1>
+                        {selectedPost.subtitle && (
+                          <p className="text-body-md sm:text-lg text-on-surface-variant font-serif italic leading-relaxed">
+                            {selectedPost.subtitle}
+                          </p>
+                        )}
+                      </header>
+
+                      <RichPostBody
+                        body={selectedPost.body}
+                        onSelectPhoto={(photo) => setLightboxPhoto(photo)}
                       />
-                      <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-canyon-ink/85 backdrop-blur-sm text-inverse-on-surface font-mono text-[11px]">
-                        <span>{selectedPost.locationLabel}</span>
-                        <span className="text-primary-fixed-dim">{selectedPost.date}</span>
-                      </div>
                     </div>
-                  )}
+                  </article>
 
-                  <div className="p-5 sm:p-8 space-y-5">
-                    <header className="space-y-3 border-b-2 border-ink-border/15 pb-5">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        {selectedPost.tags.map((t) => (
-                          <span
-                            key={t}
-                            className="px-2.5 py-0.5 rounded-full bg-topo-parchment border border-ink-border/40 font-label-sm text-[10px] uppercase text-on-surface"
-                          >
-                            {t}
-                          </span>
-                        ))}
-                      </div>
-                      <h1 className="font-serif text-2xl sm:text-4xl font-extrabold text-on-surface leading-tight">
-                        {selectedPost.title}
-                      </h1>
-                      {selectedPost.subtitle && (
-                        <p className="text-body-md sm:text-lg text-on-surface-variant font-serif italic leading-relaxed">
-                          {selectedPost.subtitle}
-                        </p>
-                      )}
-                    </header>
-
-                    <RichPostBody
-                      body={selectedPost.body}
-                      onSelectPhoto={(photo) => setLightboxPhoto(photo)}
-                    />
-                  </div>
-                </article>
+                  <JournalReactionsAndNotes postSlug={selectedPost.slug} />
+                </div>
               )}
             </div>
           )}

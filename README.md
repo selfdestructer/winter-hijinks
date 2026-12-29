@@ -3,6 +3,8 @@
 **Winter Hijinks** is an interactive southbound winter road-trip operating manual, 7-tool financial calculator suite, corridor & OSRM route planner, 35mm Photo Relic field journal, Clerk-protected Studio CMS, and plain-English family brief for leaving **Bucks County, PA** winter weather with two pups (**Rigatoni & Penne**).
 
 - **Live Site:** [https://life.ettilapse.com](https://life.ettilapse.com)
+- **Vercel Deployment:** [https://tumbling-rock-winter-playbook.vercel.app](https://tumbling-rock-winter-playbook.vercel.app)
+- **Admin Studio:** [https://life.ettilapse.com/admin](https://life.ettilapse.com/admin)
 - **Shareable Family Brief:** [https://life.ettilapse.com/family](https://life.ettilapse.com/family)
 - **Road Journal & 35mm Roll:** [https://life.ettilapse.com/journal](https://life.ettilapse.com/journal)
 - **Repository:** [https://github.com/selfdestructer/winter-hijinks](https://github.com/selfdestructer/winter-hijinks)
@@ -39,7 +41,7 @@
 | `/work` | [`WorkPage`](src/pages/WorkPage.tsx) | Filterable 15-platform non-courier directory, 2026 pay-band chart, and late-2026 skip list |
 | `/playbook` | [`PlaybookPage`](src/pages/PlaybookPage.tsx) | Four-Horizon advance cadence, Anchor-First Corridor-Stack OS, Two-Pups kit, persistent 14-day checklist |
 | `/taxes-compliance` | [`TaxesCompliancePage`](src/pages/TaxesCompliancePage.tsx) | IRS Pub. 463 itinerant rule, 2026 mileage & 1099 thresholds, multi-state map, auto insurance & MVR |
-| `/journal` | [`JournalPage`](src/pages/JournalPage.tsx) | Published dispatches with `[calc:*]` / `[gallery:*]` embeds, calculator spotlight, pinned snapshot, 35mm gallery |
+| `/journal` | [`JournalPage`](src/pages/JournalPage.tsx) | Published dispatches with `[calc:*]` / `[gallery:*]` embeds, 1-tap reactions, Clerk Trail Notes, calculator spotlight, pinned snapshot, 35mm gallery |
 | `/family` | [`FamilyPage`](src/pages/FamilyPage.tsx) | Plain-English peace-of-mind brief with live math proof, pup standards, checkpoints, family posts & copy-to-text |
 | `/sources` | [`SourcesPage`](src/pages/SourcesPage.tsx) | Categorized, searchable directory of all 178 verified research citations |
 | `/admin/*` | [`AdminStudioPage`](src/pages/AdminStudioPage.tsx) | Clerk-gated Hijinks Studio: Snapshot Lab, Calculators Bridge, Route & POI Planner, Composer, Page Images & Media, Sheets/GitHub CMS |
