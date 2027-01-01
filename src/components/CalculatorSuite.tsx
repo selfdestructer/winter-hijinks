@@ -28,6 +28,24 @@ interface CalculatorSuiteProps {
   onGoToPublishTab?: () => void;
 }
 
+const CORE_VISITOR_CALCS: CalculatorId[] = [
+  'survival',
+  'daily',
+  'corridor',
+  'lodging',
+];
+const EXTRA_VISITOR_CALCS: CalculatorId[] = ['tax', 'gigmix', 'mileage'];
+
+const VISITOR_LABELS: Record<CalculatorId, string> = {
+  survival: 'Monthly Budget',
+  daily: 'Workday',
+  corridor: 'Route & Runway',
+  lodging: 'Where to Sleep',
+  tax: 'Taxes & States',
+  gigmix: 'Monthly Gig Mix',
+  mileage: 'Gas & Tank Log',
+};
+
 export const CalculatorSuite: React.FC<CalculatorSuiteProps> = ({
   mode,
   webhookUrl: externalWebhookUrl,
@@ -68,24 +86,28 @@ export const CalculatorSuite: React.FC<CalculatorSuiteProps> = ({
     return publishedBridge.activeCalculator;
   });
 
-  // Keep visitor view synced to newly fetched remote admin bridge if visitor hasn't manually switched
+  const [showMoreTools, setShowMoreTools] = useState<boolean>(() =>
+    EXTRA_VISITOR_CALCS.includes(activeTab)
+  );
+
   useEffect(() => {
     if (mode === 'visitor' && !visitorTouchedTab && !isValidCalc(requestedCalc)) {
       setActiveTab(publishedBridge.activeCalculator);
     }
   }, [mode, visitorTouchedTab, requestedCalc, publishedBridge.activeCalculator]);
 
-  // Keep admin view synced to lastAdminCalculator
   useEffect(() => {
     if (mode === 'admin') {
       setActiveTab(lastAdminCalculator);
     }
   }, [mode, lastAdminCalculator]);
 
-  // Honor ?calc= query param on visitor route
   useEffect(() => {
     if (mode === 'visitor' && isValidCalc(requestedCalc)) {
       setActiveTab(requestedCalc);
+      if (EXTRA_VISITOR_CALCS.includes(requestedCalc)) {
+        setShowMoreTools(true);
+      }
     }
   }, [mode, requestedCalc]);
 
@@ -194,22 +216,9 @@ export const CalculatorSuite: React.FC<CalculatorSuiteProps> = ({
     }
   };
 
-  const formattedPublishedAt = (() => {
-    try {
-      return new Date(publishedBridge.savedAt).toLocaleString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-      });
-    } catch {
-      return publishedBridge.savedAt;
-    }
-  })();
-
   return (
-    <div className="flex flex-col gap-6">
-      {/* Mode-Specific Bridge Header */}
+    <div className="flex flex-col gap-5">
+      {/* Mode-Specific Header */}
       {mode === 'admin' ? (
         <section className="tactile-card rounded-2xl p-4 sm:p-5 bg-card-cream space-y-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -228,14 +237,7 @@ export const CalculatorSuite: React.FC<CalculatorSuiteProps> = ({
                       : 'bg-secondary-container text-on-secondary-container border border-secondary'
                   }`}
                 >
-                  {hasUnsavedBridgeChanges ? 'UNSAVED CHANGES' : 'SAVED FOR VISITORS'}
-                </span>
-                <span className="font-mono text-[11px] text-on-surface-variant">
-                  Front-facing spotlight:{' '}
-                  <strong className="text-on-surface">
-                    {publishedBridge.summary.shortLabel}
-                  </strong>{' '}
-                  ({publishedBridge.summary.headlineValue})
+                  {hasUnsavedBridgeChanges ? 'Unsaved changes' : 'Synced'}
                 </span>
               </div>
               <h3 className="font-headline-sm text-headline-sm text-on-surface">
@@ -245,7 +247,7 @@ export const CalculatorSuite: React.FC<CalculatorSuiteProps> = ({
                 </span>
               </h3>
               <p className="text-xs text-on-surface-variant">
-                {activeLiveSummary.subline}. Saving locks this specific calculator &amp; its newest values as the front-facing visitor spotlight and exports to Google Sheets.
+                {activeLiveSummary.subline}. Saving locks this calculator &amp; its newest values as the visitor default.
               </p>
             </div>
 
@@ -305,97 +307,124 @@ export const CalculatorSuite: React.FC<CalculatorSuiteProps> = ({
           )}
         </section>
       ) : (
-        <section className="flex flex-col gap-3">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <span className="font-label-sm text-label-sm uppercase text-primary">
-                Synced Live Engine · {budget.mpg} MPG · ${budget.gasPrice.toFixed(2)}/gal · ${budget.insurance}/mo Ins
-              </span>
-              <h2 className="font-headline-lg-mobile sm:font-headline-lg text-headline-lg-mobile sm:text-headline-lg text-on-surface">
-                Interactive Road-Trip Calculators (7 Tools)
-              </h2>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  resetCalculatorsToPublished();
-                  setActiveTab(publishedBridge.activeCalculator);
-                  emitStatus('Restored latest Admin saved & exported values!');
-                }}
-                className="tactile-pill px-3 py-1.5 rounded-lg bg-secondary-container text-on-secondary-container font-label-sm text-label-sm uppercase"
-              >
-                Load Admin Saved ({publishedBridge.summary.shortLabel})
-              </button>
-              <button
-                type="button"
-                onClick={resetBudget}
-                className="tactile-pill px-3 py-1.5 rounded-lg bg-topo-parchment font-label-sm text-label-sm uppercase text-on-surface"
-              >
-                Reset Budget
-              </button>
-            </div>
+        <section className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <h2 className="font-serif text-2xl sm:text-3xl font-extrabold text-on-surface leading-tight">
+              Trip Math
+            </h2>
+            <p className="text-sm text-on-surface-variant mt-0.5">
+              Tap any number to type it directly, or drag a slider — everything updates live.
+            </p>
           </div>
-
-          <div className="rounded-xl bg-topo-parchment border-2 border-ink-border px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="px-2 py-0.5 rounded-full bg-primary text-on-primary font-label-sm text-[10px] uppercase">
-                Most Recent Admin Save
-              </span>
-              <strong className="text-on-surface">
-                {publishedBridge.summary.calculatorTitle}:{' '}
-                <span className="text-primary tabular-nums">
-                  {publishedBridge.summary.headlineValue}
-                </span>
-              </strong>
-              <span className="text-on-surface-variant">
-                ({publishedBridge.summary.subline})
-              </span>
-            </div>
-            <span className="font-mono text-[11px] text-on-surface-variant">
-              Saved {formattedPublishedAt}
-            </span>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                resetCalculatorsToPublished();
+                setActiveTab(publishedBridge.activeCalculator);
+                emitStatus('Loaded Nick’s latest saved numbers.');
+              }}
+              className="tactile-pill px-3 py-1.5 rounded-xl bg-secondary-container text-on-secondary-container text-xs font-extrabold"
+            >
+              Load Nick’s Plan
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                resetBudget();
+                emitStatus('Reset budget back to defaults.');
+              }}
+              className="tactile-pill px-3 py-1.5 rounded-xl bg-topo-parchment text-on-surface text-xs font-extrabold"
+            >
+              Reset
+            </button>
           </div>
-
-          {localStatus && (
-            <div className="rounded-xl bg-secondary-container/60 border border-secondary px-3.5 py-2 text-xs font-bold text-on-secondary-container">
-              {localStatus}
-            </div>
-          )}
         </section>
       )}
 
-      {/* 7-Calculator Pill Switcher */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-1.5 bg-topo-parchment p-1.5 rounded-xl border-2 border-ink-border shadow-tactile-sm">
-        {CALCULATOR_ORDER.map((id) => {
-          const meta = CALCULATOR_META[id];
-          const active = activeTab === id;
-          const isPublishedLatest = publishedBridge.activeCalculator === id;
-          return (
+      {mode === 'visitor' && localStatus && (
+        <div className="rounded-xl bg-secondary-container/60 border border-secondary px-3.5 py-2 text-xs font-bold text-on-secondary-container">
+          {localStatus}
+        </div>
+      )}
+
+      {/* Focused Tool Switcher: 4 Core Tools for Visitors (+ More toggle), All 7 for Admin */}
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <nav
+            aria-label="Calculator Tools"
+            className="flex-1 flex items-center gap-1 overflow-x-auto no-scrollbar bg-topo-parchment p-1.5 rounded-2xl border-2 border-ink-border shadow-tactile-sm"
+          >
+            {(mode === 'admin' ? CALCULATOR_ORDER : CORE_VISITOR_CALCS).map((id) => {
+              const meta = CALCULATOR_META[id];
+              const active = activeTab === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => handleSelectTab(id)}
+                  title={meta.title}
+                  className={`relative py-2 px-3.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap flex items-center justify-center gap-1.5 transition-all shrink-0 sm:flex-1 ${
+                    active
+                      ? 'bg-canyon-ink text-inverse-on-surface shadow-sm'
+                      : 'text-on-surface-variant hover:text-on-surface hover:bg-card-cream/70'
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-[16px] shrink-0">
+                    {meta.icon}
+                  </span>
+                  <span>{VISITOR_LABELS[id]}</span>
+                </button>
+              );
+            })}
+          </nav>
+
+          {mode === 'visitor' && (
             <button
-              key={id}
               type="button"
-              onClick={() => handleSelectTab(id)}
-              title={meta.title}
-              className={`relative py-2 px-2 rounded-lg font-label-sm text-[11px] uppercase flex items-center justify-center gap-1.5 transition-all ${
-                active
-                  ? 'bg-canyon-ink text-inverse-on-surface shadow-sm'
-                  : 'text-on-surface-variant hover:text-on-surface hover:bg-card-cream/60'
+              onClick={() => setShowMoreTools((v) => !v)}
+              className={`tactile-pill px-3 py-2.5 rounded-2xl text-xs font-extrabold inline-flex items-center gap-1 shrink-0 ${
+                showMoreTools || EXTRA_VISITOR_CALCS.includes(activeTab)
+                  ? 'bg-primary-fixed text-on-primary-fixed'
+                  : 'bg-card-cream text-on-surface-variant hover:text-on-surface'
               }`}
             >
-              <span className="material-symbols-outlined text-[15px] shrink-0">
-                {meta.icon}
+              <span>More</span>
+              <span className="material-symbols-outlined text-[16px]">
+                {showMoreTools ? 'expand_less' : 'expand_more'}
               </span>
-              <span className="truncate">{meta.shortLabel}</span>
-              {isPublishedLatest && (
-                <span
-                  title="Most recently saved by Admin"
-                  className="w-2 h-2 rounded-full bg-secondary shrink-0"
-                />
-              )}
             </button>
-          );
-        })}
+          )}
+        </div>
+
+        {mode === 'visitor' && showMoreTools && (
+          <div className="flex flex-wrap items-center gap-2 px-1">
+            <span className="text-[11px] font-bold uppercase text-on-surface-variant">
+              Extra tools:
+            </span>
+            {EXTRA_VISITOR_CALCS.map((id) => {
+              const meta = CALCULATOR_META[id];
+              const active = activeTab === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => handleSelectTab(id)}
+                  className={`px-3 py-1.5 rounded-xl border-2 text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors ${
+                    active
+                      ? 'bg-canyon-ink text-inverse-on-surface border-ink-border'
+                      : 'bg-card-cream text-on-surface border-ink-border/35 hover:border-ink-border'
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-[15px]">
+                    {meta.icon}
+                  </span>
+                  <span>{VISITOR_LABELS[id]}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Active Calculator Panel */}

@@ -5,6 +5,7 @@ import { Show, UserButton, useUser } from '@clerk/react';
 import { useApp } from '../context/AppContext';
 import { IS_CLERK_CONFIGURED, isAdminUser } from '../utils/clerkConfig';
 import { SnowAtmosphere } from './SnowAtmosphere';
+import { CrewPersonalizerModal } from './CrewPersonalizerModal';
 
 const HeaderClerkAuth: React.FC<{ onGoAdmin: () => void }> = ({ onGoAdmin }) => {
   const { user } = useUser();
@@ -16,11 +17,11 @@ const HeaderClerkAuth: React.FC<{ onGoAdmin: () => void }> = ({ onGoAdmin }) => 
         <button
           type="button"
           onClick={onGoAdmin}
-          title="Sign in to Hijinks Studio Admin"
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-canyon-ink text-inverse-on-surface border-2 border-ink-border shadow-[2px_2px_0px_#1c1917] font-label-sm text-label-sm uppercase hover:opacity-90 transition-opacity active:translate-y-0.5"
+          title="Sign in to Hijinks Studio"
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-topo-parchment text-on-surface-variant border-2 border-ink-border/60 font-label-sm text-label-sm uppercase hover:text-on-surface hover:border-ink-border transition-colors"
         >
-          <span className="material-symbols-outlined text-[15px]">login</span>
-          <span>Login</span>
+          <span className="material-symbols-outlined text-[15px]">person</span>
+          <span className="hidden sm:inline">Studio</span>
         </button>
       </Show>
       <Show when="signed-in">
@@ -46,26 +47,26 @@ const HeaderClerkAuth: React.FC<{ onGoAdmin: () => void }> = ({ onGoAdmin }) => 
 };
 
 const ROUTE_META: Record<string, { title: string; subtitle: string }> = {
-  '/': { title: 'Winter Hijinks', subtitle: 'Southbound Field Edition · 2026–2027' },
-  '/calculators': { title: 'Calculators', subtitle: 'Budget · Daily Stack · Tax · Lodging' },
-  '/winter-hubs': { title: 'Winter Hubs & Map', subtitle: 'Bucks Co. PA → Warm South' },
-  '/work': { title: 'Work Arsenal', subtitle: '2026 Non-Courier Platforms' },
-  '/playbook': { title: 'Daily & 14-Day Plan', subtitle: 'Horizons · Ops · Checklist' },
-  '/taxes-compliance': { title: 'Taxes & State Lines', subtitle: 'IRS · Multi-State · Screening' },
-  '/journal': { title: 'Journal & Gallery', subtitle: 'Dispatches · 35mm Roll · Snapshots' },
+  '/': { title: 'Winter Hijinks', subtitle: 'Southbound Field Book · 2026–2027' },
+  '/calculators': { title: 'Trip Math', subtitle: 'Type or Slide · Simple Live Numbers' },
+  '/winter-hubs': { title: 'Route & Winter Hubs', subtitle: 'Bucks Co. PA → Warm South' },
+  '/work': { title: 'Road Work Arsenal', subtitle: '2026 Non-Courier Platforms' },
+  '/playbook': { title: '14-Day Launch Plan', subtitle: 'Horizons · Daily Ops · Checklist' },
+  '/taxes-compliance': { title: 'Taxes & State Lines', subtitle: 'IRS · Multi-State · Coverage' },
+  '/journal': { title: 'Road Journal', subtitle: 'Dispatches · 35mm Roll · Snapshots' },
   '/family': { title: 'For My Family', subtitle: 'Plain-English Safety & Math Brief' },
   '/sources': { title: 'Sources (178)', subtitle: 'Verified Research Citations' },
-  '/admin': { title: 'Hijinks Studio', subtitle: 'Composer · Media · Route Planner & Publish' },
+  '/admin': { title: 'Hijinks Studio', subtitle: 'Composer · Media · Route Planner' },
 };
 
 const DESKTOP_NAV = [
   { to: '/', label: 'Start', icon: 'home' },
-  { to: '/calculators', label: 'Calculators', icon: 'calculate' },
-  { to: '/winter-hubs', label: 'Winter Hubs', icon: 'explore' },
+  { to: '/calculators', label: 'Trip Math', icon: 'calculate' },
+  { to: '/winter-hubs', label: 'Route Map', icon: 'explore' },
+  { to: '/journal', label: 'Journal', icon: 'auto_stories' },
   { to: '/work', label: 'Work', icon: 'grid_on' },
   { to: '/playbook', label: '14-Day Plan', icon: 'fact_check' },
-  { to: '/taxes-compliance', label: 'Taxes & Lines', icon: 'gavel' },
-  { to: '/journal', label: 'Journal', icon: 'auto_stories' },
+  { to: '/taxes-compliance', label: 'Taxes', icon: 'gavel' },
   { to: '/family', label: 'For Family', icon: 'favorite' },
   { to: '/sources', label: 'Sources', icon: 'library_books' },
   { to: '/admin', label: 'Studio', icon: 'dashboard_customize' },
@@ -76,17 +77,19 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const navigate = useNavigate();
   const { activeStop, thawSouthStep, snowEnabled, setSnowEnabled, crew } = useApp();
   const [moreOpen, setMoreOpen] = useState(false);
+  const [crewOpen, setCrewOpen] = useState(false);
 
   const meta = ROUTE_META[location.pathname] ?? ROUTE_META['/'];
   const isFamilyPage = location.pathname === '/family';
+  const isSnowingStop = activeStop.snowIntensity > 0.05;
 
   return (
     <div className="min-h-dvh flex flex-col bg-surface text-on-surface relative">
-      {/* Live Canvas Snow-to-Sun Atmosphere */}
+      {/* Full-viewport Live Snow-to-Sun Atmosphere */}
       <SnowAtmosphere />
 
       {/* Sticky Stitch Glassmorphic Top Header */}
-      <header className="fixed top-0 inset-x-0 z-50 bg-surface/85 backdrop-blur-xl border-b-2 border-ink-border/15 shadow-[0_1px_8px_rgba(0,0,0,0.05)] pt-safe">
+      <header className="fixed top-0 inset-x-0 z-50 bg-surface/88 backdrop-blur-xl border-b-2 border-ink-border/15 shadow-[0_1px_8px_rgba(0,0,0,0.05)] pt-safe">
         <div className="max-w-7xl mx-auto h-16 px-4 sm:px-6 flex items-center justify-between gap-2">
           {/* Left: WH Ochre Monogram + Route Title */}
           <NavLink to="/" className="flex items-center gap-2.5 min-w-0 group">
@@ -103,15 +106,14 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             </div>
           </NavLink>
 
-          {/* Right: Live Snow-to-Sun Chip + Family Toggle + Login + Crew Button */}
-          <div className="flex items-center gap-2 shrink-0">
-            {/* Interactive Weather Thaw Pill */}
+          {/* Right: Live Snow-to-Sun Chip + Atmosphere Toggle + Pups & Photos + Family + Quiet Studio */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={thawSouthStep}
-              title="Click to jump one stop south & thaw out!"
+              title="Tap to step south along the route (cycles back to PA snow)"
               className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border-2 border-ink-border shadow-[2px_2px_0px_#1c1917] font-label-sm text-label-sm uppercase transition-colors active:translate-y-0.5 ${
-                activeStop.snowIntensity > 0.25
+                isSnowingStop
                   ? 'bg-frost-slate text-frost-ink'
                   : 'bg-secondary-container text-on-secondary-container'
               }`}
@@ -125,21 +127,36 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               </span>
             </button>
 
-            {/* Quick Snow Toggle when snowing */}
-            {activeStop.snowIntensity > 0.05 && (
-              <button
-                type="button"
-                onClick={() => setSnowEnabled((s) => !s)}
-                title={snowEnabled ? 'Pause snowfall animation' : 'Resume snowfall animation'}
-                className="hidden sm:inline-flex w-8 h-8 rounded-full bg-topo-parchment border-2 border-ink-border items-center justify-center text-on-surface hover:bg-primary-fixed transition-colors"
-              >
-                <span className="material-symbols-outlined text-[16px]">
-                  {snowEnabled ? 'ac_unit' : 'visibility_off'}
-                </span>
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => setSnowEnabled((s) => !s)}
+              title={
+                snowEnabled
+                  ? isSnowingStop
+                    ? 'Pause snowfall atmosphere'
+                    : 'Pause desert sun atmosphere'
+                  : 'Turn atmosphere back on'
+              }
+              className={`inline-flex w-8 h-8 rounded-full border-2 border-ink-border items-center justify-center transition-colors ${
+                snowEnabled
+                  ? 'bg-topo-parchment text-on-surface hover:bg-primary-fixed'
+                  : 'bg-surface-container-low text-on-surface-variant opacity-70 hover:opacity-100'
+              }`}
+            >
+              <span className="material-symbols-outlined text-[16px]">
+                {!snowEnabled ? 'visibility_off' : isSnowingStop ? 'ac_unit' : 'wb_sunny'}
+              </span>
+            </button>
 
-            {/* Dedicated For Family Toggle */}
+            <button
+              type="button"
+              onClick={() => setCrewOpen(true)}
+              title={`Edit ${crew.pupOneName} & ${crew.pupTwoName} or add a road photo`}
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-primary text-on-primary border-2 border-ink-border shadow-[2px_2px_0px_#1c1917] flex items-center justify-center hover:bg-primary-container transition-colors active:translate-y-0.5"
+            >
+              <span className="material-symbols-outlined text-[17px]">pets</span>
+            </button>
+
             <button
               type="button"
               onClick={() => navigate(isFamilyPage ? '/' : '/family')}
@@ -152,20 +169,20 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               <span className="material-symbols-outlined text-[14px] material-symbols-filled">
                 favorite
               </span>
-              <span>{isFamilyPage ? 'Back to Planner' : 'For My Family'}</span>
+              <span>{isFamilyPage ? 'Back to Start' : 'For My Family'}</span>
             </button>
 
-            {/* Clerk Login / UserButton */}
             {IS_CLERK_CONFIGURED ? (
               <HeaderClerkAuth onGoAdmin={() => navigate('/admin')} />
             ) : (
               <button
                 type="button"
                 onClick={() => navigate('/admin')}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-canyon-ink text-inverse-on-surface border-2 border-ink-border shadow-[2px_2px_0px_#1c1917] font-label-sm text-label-sm uppercase"
+                title="Open Hijinks Studio"
+                className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-topo-parchment text-on-surface-variant border-2 border-ink-border/60 font-label-sm text-label-sm uppercase hover:text-on-surface hover:border-ink-border transition-colors"
               >
-                <span className="material-symbols-outlined text-[15px]">login</span>
-                <span>Login</span>
+                <span className="material-symbols-outlined text-[15px]">tune</span>
+                <span>Studio</span>
               </button>
             )}
           </div>
@@ -186,6 +203,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                   `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-extrabold whitespace-nowrap transition-all ${
                     isActive
                       ? 'bg-canyon-ink text-inverse-on-surface shadow-[2px_2px_0px_#9d3e07]'
+                      : item.to === '/admin'
+                      ? 'ml-auto text-on-surface-variant/80 hover:text-on-surface hover:bg-topo-parchment'
                       : 'text-on-surface-variant hover:text-on-surface hover:bg-topo-parchment'
                   }`
                 }
@@ -213,19 +232,19 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               WH
             </span>
             <span className="font-bold">
-              Winter Hijinks — Southbound Playbook (2026–2027)
+              Winter Hijinks — Southbound Field Book (2026–2027)
             </span>
             <span className="text-outline-variant">
               · {crew.departureTown} Southbound with {crew.pupOneName} &amp; {crew.pupTwoName}
             </span>
           </div>
-          <div className="text-outline-variant">
-            30 MPG · $150/mo Personal Auto · $0 Lodging Baseline · Non-Courier Work Stack
+          <div className="text-outline-variant font-serif italic">
+            “Fish heads to surface for some air &amp; a little sun.”
           </div>
         </div>
       </footer>
 
-      {/* Mobile Bottom Tab Bar (Flush h-14 with bottom edge) */}
+      {/* Mobile Bottom Tab Bar */}
       <nav
         aria-label="Mobile Navigation"
         className="md:hidden fixed bottom-0 inset-x-0 z-50 bg-surface/95 backdrop-blur-xl border-t-2 border-ink-border shadow-[0_-2px_10px_rgba(0,0,0,0.06)]"
@@ -233,9 +252,9 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         <div className="flex justify-around items-center h-14 px-1">
           {[
             { to: '/', label: 'Start', icon: 'menu_book' },
-            { to: '/calculators', label: 'Calculators', icon: 'calculate' },
-            { to: '/winter-hubs', label: 'Hubs', icon: 'explore' },
-            { to: '/work', label: 'Work', icon: 'grid_on' },
+            { to: '/calculators', label: 'Trip Math', icon: 'calculate' },
+            { to: '/winter-hubs', label: 'Route', icon: 'explore' },
+            { to: '/journal', label: 'Journal', icon: 'auto_stories' },
           ].map((tab) => (
             <NavLink
               key={tab.to}
@@ -271,9 +290,9 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             className={`flex flex-col items-center justify-center gap-0.5 min-w-[48px] h-full px-2 rounded-lg transition-all ${
               moreOpen ||
               [
+                '/work',
                 '/playbook',
                 '/taxes-compliance',
-                '/journal',
                 '/family',
                 '/sources',
                 '/admin',
@@ -311,19 +330,23 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             >
               <div className="flex items-center justify-between">
                 <span className="font-label-sm text-label-sm uppercase text-on-surface-variant">
-                  More Playbook Routes
+                  More Field Book Pages
                 </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMoreOpen(false);
+                    setCrewOpen(true);
+                  }}
+                  className="text-xs font-extrabold text-primary inline-flex items-center gap-1"
+                >
+                  <span className="material-symbols-outlined text-[15px]">pets</span>
+                  <span>Edit Pups &amp; Photos</span>
+                </button>
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
                 {[
-                  {
-                    to: '/journal',
-                    title: 'Road Journal',
-                    desc: 'Dispatches & gallery',
-                    icon: 'auto_stories',
-                    highlight: true,
-                  },
                   {
                     to: '/family',
                     title: 'For My Family',
@@ -332,10 +355,11 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                     highlight: true,
                   },
                   {
-                    to: '/admin',
-                    title: 'Hijinks Studio',
-                    desc: 'Composer & Sheets',
-                    icon: 'dashboard_customize',
+                    to: '/work',
+                    title: 'Work Arsenal',
+                    desc: '15 non-courier apps',
+                    icon: 'grid_on',
+                    highlight: true,
                   },
                   {
                     to: '/playbook',
@@ -354,6 +378,12 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                     title: 'Sources (178)',
                     desc: 'All cited links',
                     icon: 'library_books',
+                  },
+                  {
+                    to: '/admin',
+                    title: 'Hijinks Studio',
+                    desc: 'Composer & admin',
+                    icon: 'dashboard_customize',
                   },
                 ].map((item) => (
                   <NavLink
@@ -380,6 +410,9 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Crew & Device Photo Personalizer Modal */}
+      <CrewPersonalizerModal open={crewOpen} onClose={() => setCrewOpen(false)} />
     </div>
   );
 };

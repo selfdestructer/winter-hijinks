@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { useApp } from '../context/AppContext';
 
-interface Flake {
+interface Particle {
   x: number;
   y: number;
   r: number;
@@ -9,25 +9,29 @@ interface Flake {
   vy: number;
   alpha: number;
   wobble: number;
+  wobbleSpeed: number;
 }
 
 /**
- * Interactive atmospheric canvas that simulates Bucks County PA winter snow
- * blowing diagonally across the viewport when you're north, then smoothly
- * clears into warm desert sunshine as you scrub or click "Thaw South".
+ * Full-viewport Snow-to-Sun living atmosphere:
+ * - Northern stops (PA / NC / GA): crisp, visible slate-tinted winter snowfall + cool frost mist
+ * - Southern stops (TX / AZ / FL / CA): warm desert golden sun-wash + gentle floating amber dust motes
  */
 export const SnowAtmosphere: React.FC = () => {
   const { activeStop, snowEnabled } = useApp();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  const intensity = snowEnabled ? activeStop.snowIntensity : 0;
+  const isSnowMode = activeStop.snowIntensity > 0.05;
+  const snowStrength = isSnowMode ? Math.max(0.38, activeStop.snowIntensity) : 0;
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    if (intensity <= 0.02) {
-      const ctx = canvas.getContext('2d');
-      ctx?.clearRect(0, 0, canvas.width, canvas.height);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    if (!snowEnabled) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
       return;
     }
 
@@ -35,85 +39,140 @@ export const SnowAtmosphere: React.FC = () => {
       typeof window !== 'undefined' &&
       window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
 
     let rafId = 0;
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = Math.min(window.innerHeight, 620));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let width = window.innerWidth;
+    let height = window.innerHeight;
 
-    const flakeCount = Math.round(72 * intensity);
-    const flakes: Flake[] = Array.from({ length: flakeCount }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      r: 1.4 + Math.random() * 2.8,
-      vx: -0.6 - Math.random() * 1.4 * intensity,
-      vy: 1.1 + Math.random() * 2.2 * intensity,
-      alpha: 0.35 + Math.random() * 0.55,
-      wobble: Math.random() * Math.PI * 2,
-    }));
-
-    const handleResize = () => {
-      if (!canvas) return;
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = Math.min(window.innerHeight, 620);
+    const resize = () => {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
-    window.addEventListener('resize', handleResize);
+    resize();
+    window.addEventListener('resize', resize);
 
-    const tick = () => {
+    const count = isSnowMode
+      ? Math.round(58 + 54 * snowStrength)
+      : 32;
+
+    const particles: Particle[] = Array.from({ length: count }, () =>
+      isSnowMode
+        ? {
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: 2.0 + Math.random() * 3.4,
+            vx: -0.45 - Math.random() * 1.15 * snowStrength,
+            vy: 0.9 + Math.random() * 1.9 * snowStrength,
+            alpha: 0.55 + Math.random() * 0.4,
+            wobble: Math.random() * Math.PI * 2,
+            wobbleSpeed: 0.018 + Math.random() * 0.025,
+          }
+        : {
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: 1.8 + Math.random() * 3.2,
+            vx: 0.15 + Math.random() * 0.35,
+            vy: -0.18 - Math.random() * 0.35,
+            alpha: 0.18 + Math.random() * 0.28,
+            wobble: Math.random() * Math.PI * 2,
+            wobbleSpeed: 0.012 + Math.random() * 0.018,
+          }
+    );
+
+    const drawFrame = (animate: boolean) => {
       ctx.clearRect(0, 0, width, height);
 
-      // Subtle cool slate winter mist gradient at top when in PA snow
-      const mist = ctx.createLinearGradient(0, 0, 0, height * 0.45);
-      mist.addColorStop(0, `rgba(186, 208, 232, ${0.22 * intensity})`);
-      mist.addColorStop(1, 'rgba(254, 249, 239, 0)');
-      ctx.fillStyle = mist;
-      ctx.fillRect(0, 0, width, height * 0.45);
+      if (isSnowMode) {
+        const mist = ctx.createLinearGradient(0, 0, 0, Math.min(height * 0.42, 340));
+        mist.addColorStop(0, `rgba(148, 184, 224, ${0.26 * snowStrength})`);
+        mist.addColorStop(0.55, `rgba(205, 222, 240, ${0.1 * snowStrength})`);
+        mist.addColorStop(1, 'rgba(254, 249, 239, 0)');
+        ctx.fillStyle = mist;
+        ctx.fillRect(0, 0, width, Math.min(height * 0.42, 340));
 
-      for (const f of flakes) {
-        f.wobble += 0.03;
-        f.x += f.vx + Math.sin(f.wobble) * 0.45;
-        f.y += f.vy;
+        for (const p of particles) {
+          if (animate) {
+            p.wobble += p.wobbleSpeed;
+            p.x += p.vx + Math.sin(p.wobble) * 0.55;
+            p.y += p.vy;
 
-        if (f.y > height + 6) {
-          f.y = -6;
-          f.x = Math.random() * width;
+            if (p.y > height + 10) {
+              p.y = -10;
+              p.x = Math.random() * width;
+            }
+            if (p.x < -10) p.x = width + 10;
+            if (p.x > width + 10) p.x = -10;
+          }
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(244, 249, 255, ${p.alpha * Math.min(1, snowStrength + 0.15)})`;
+          ctx.fill();
+          ctx.strokeStyle = `rgba(54, 88, 128, ${0.42 * p.alpha})`;
+          ctx.lineWidth = 0.85;
+          ctx.stroke();
         }
-        if (f.x < -8) f.x = width + 8;
-        if (f.x > width + 8) f.x = -8;
+      } else {
+        const sunGlow = ctx.createRadialGradient(
+          width * 0.86,
+          72,
+          20,
+          width * 0.86,
+          72,
+          Math.max(width * 0.55, 420)
+        );
+        sunGlow.addColorStop(0, 'rgba(235, 165, 86, 0.16)');
+        sunGlow.addColorStop(0.55, 'rgba(217, 134, 62, 0.05)');
+        sunGlow.addColorStop(1, 'rgba(254, 249, 239, 0)');
+        ctx.fillStyle = sunGlow;
+        ctx.fillRect(0, 0, width, height);
 
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        // Subtle crisp frost snow visible on light cream parchment
-        ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha * intensity})`;
-        ctx.fill();
-        ctx.strokeStyle = `rgba(71, 98, 130, ${0.28 * intensity})`;
-        ctx.lineWidth = 0.6;
-        ctx.stroke();
+        for (const p of particles) {
+          if (animate) {
+            p.wobble += p.wobbleSpeed;
+            p.x += p.vx + Math.sin(p.wobble) * 0.25;
+            p.y += p.vy;
+
+            if (p.y < -10) {
+              p.y = height + 10;
+              p.x = Math.random() * width;
+            }
+            if (p.x > width + 10) p.x = -10;
+            if (p.x < -10) p.x = width + 10;
+          }
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(189, 86, 33, ${p.alpha * 0.45})`;
+          ctx.fill();
+        }
       }
 
-      rafId = requestAnimationFrame(tick);
+      if (animate) {
+        rafId = requestAnimationFrame(() => drawFrame(true));
+      }
     };
 
-    rafId = requestAnimationFrame(tick);
+    drawFrame(!prefersReduced);
 
     return () => {
       cancelAnimationFrame(rafId);
-      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('resize', resize);
     };
-  }, [intensity]);
+  }, [snowEnabled, isSnowMode, snowStrength]);
 
-  if (intensity <= 0.02) return null;
+  if (!snowEnabled) return null;
 
   return (
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed top-0 left-0 right-0 z-30 w-full transition-opacity duration-500"
-      style={{ height: '620px', opacity: Math.min(1, intensity * 0.95) }}
+      className="pointer-events-none fixed inset-0 z-30 w-full h-full transition-opacity duration-500"
     />
   );
 };
