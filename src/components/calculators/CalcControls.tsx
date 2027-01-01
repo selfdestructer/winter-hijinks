@@ -84,7 +84,7 @@ export const SliderField: React.FC<{
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <label className="text-sm font-bold text-on-surface block leading-snug">
+          <label className="text-sm font-medium text-on-surface block leading-snug">
             {label}
           </label>
           {hint && (
@@ -94,18 +94,17 @@ export const SliderField: React.FC<{
           )}
         </div>
 
-        {/* Directly Typeable Value Pill (tap to type exact number, or drag slider below) */}
         <div
           onClick={() => inputRef.current?.focus()}
           title="Tap to type an exact number"
-          className={`inline-flex items-center gap-0.5 rounded-xl border-2 px-2.5 py-1 shrink-0 transition-all cursor-text ${
+          className={`inline-flex items-center gap-0.5 rounded-xl border-2 px-2.5 py-1 shrink-0 transition-colors cursor-text ${
             editing
-              ? 'bg-card-cream border-primary ring-2 ring-primary/25 shadow-[2px_2px_0px_#9d3e07]'
+              ? 'bg-card-cream border-primary shadow-[2px_2px_0px_#9d3e07]'
               : 'bg-topo-parchment border-ink-border shadow-[1.5px_1.5px_0px_#1c1917] hover:bg-card-cream'
           }`}
         >
           {prefix && (
-            <span className="font-mono text-xs font-extrabold text-primary select-none">
+            <span className="font-mono text-xs font-semibold text-primary select-none">
               {prefix}
             </span>
           )}
@@ -146,10 +145,10 @@ export const SliderField: React.FC<{
               }
             }}
             style={{ width: `${Math.max(3, (editing ? draft : formatCleanNumber(value, step)).length + 1)}ch` }}
-            className="min-w-[3.2ch] max-w-[9ch] bg-transparent font-mono text-sm font-extrabold text-on-surface tabular-nums text-right focus:outline-none"
+            className="min-w-[3.2ch] max-w-[9ch] bg-transparent font-mono text-sm font-semibold text-on-surface tabular-nums text-right focus:outline-none"
           />
           {suffix && (
-            <span className="font-mono text-[11px] font-bold text-on-surface-variant select-none ml-0.5">
+            <span className="font-mono text-[11px] font-medium text-on-surface-variant select-none ml-0.5">
               {suffix}
             </span>
           )}
@@ -209,12 +208,12 @@ export const NumberInputField: React.FC<{
 
   return (
     <label className="flex flex-col gap-1.5">
-      <span className="text-sm font-bold text-on-surface leading-snug">
+      <span className="text-sm font-medium text-on-surface leading-snug">
         {label}
       </span>
-      <div className="flex items-center rounded-xl border-2 border-ink-border bg-surface-container-low px-3 py-2 focus-within:ring-2 focus-within:ring-primary focus-within:border-primary focus-within:bg-card-cream transition-colors">
+      <div className="flex items-center rounded-xl border-2 border-ink-border bg-surface-container-low px-3 py-2 focus-within:border-primary focus-within:bg-card-cream transition-colors">
         {prefix && (
-          <span className="font-mono text-sm font-extrabold text-primary mr-1.5 select-none">
+          <span className="font-mono text-sm font-semibold text-primary mr-1.5 select-none">
             {prefix}
           </span>
         )}
@@ -267,10 +266,10 @@ export const NumberInputField: React.FC<{
               onChange(clamped);
             }
           }}
-          className="w-full min-w-0 bg-transparent font-mono text-base font-extrabold text-on-surface tabular-nums focus:outline-none"
+          className="w-full min-w-0 bg-transparent font-mono text-base font-semibold text-on-surface tabular-nums focus:outline-none"
         />
         {suffix && (
-          <span className="font-mono text-xs font-bold text-on-surface-variant ml-1.5 shrink-0 select-none">
+          <span className="font-mono text-xs font-medium text-on-surface-variant ml-1.5 shrink-0 select-none">
             {suffix}
           </span>
         )}
@@ -288,11 +287,11 @@ export const LegendDot: React.FC<{
   <div className="flex items-center justify-between gap-2 bg-card-cream rounded-xl px-3 py-2 border-2 border-ink-border/20">
     <span className="inline-flex items-center gap-2 min-w-0">
       <span className={`w-3 h-3 rounded-full shrink-0 border border-ink-border/40 ${color}`} />
-      <span className="truncate text-sm font-semibold text-on-surface">{label}</span>
+      <span className="truncate text-sm font-medium text-on-surface">{label}</span>
     </span>
-    <span className="font-mono text-sm font-extrabold tabular-nums text-on-surface shrink-0">
+    <span className="font-mono text-sm font-semibold tabular-nums text-on-surface shrink-0">
       {amountText ? `${amountText} · ` : ''}
-      <span className="text-on-surface-variant font-bold">{pct}%</span>
+      <span className="text-on-surface-variant font-normal">{pct}%</span>
     </span>
   </div>
 );
